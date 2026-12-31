@@ -1,274 +1,596 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>中古CDショップ・回転木馬</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>回転木馬 — 中古CDショップ</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #17151c;
+      --panel: #23202b;
+      --panel-2: #2d2938;
+      --ink: #f2eef8;
+      --muted: #b7b0c6;
+      --accent: #c7b5e8;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #201b1a;
-      color: #f4e9d5;
-      font-family: system-ui, -apple-system, sans-serif;
-      line-height: 1.5;
-    }
-    main { max-width: 720px; margin: auto; padding: 16px; }
-    .sub { color: #c8b69b; font-size: 13px; letter-spacing: 0.05em; }
-    h1 { font-size: 23px; margin: 4px 0 12px; }
-
-    .scene {
-      position: relative;
-      height: 240px;
-      border: 1px solid #80694e;
-      border-radius: 14px;
-      margin: 12px 0;
-      background: linear-gradient(90deg, #32221b, #5e3f29 50%, #32221b);
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #282334, var(--bg) 70%);
+      color: var(--ink);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
       display: flex;
-      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.05rem; margin: 0; letter-spacing: 0.06em; }
+    .status { display: flex; gap: 10px; font-size: 0.85rem; color: var(--muted); align-items: center; }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: var(--ink);
+    }
+    .secret-dot {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+    .secret-dot:hover { border-color: var(--border); color: var(--ink); }
+
+    .stage {
+      position: relative;
+      background: linear-gradient(180deg, #322c3f 0%, #1d1a24 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      height: 410px;
       overflow: hidden;
-    }
-    .shelf {
-      width: 24%;
-      height: 85%;
-      border: 6px solid #42281c;
-      border-bottom: none;
-      background: repeating-linear-gradient(0deg, #8e6946 0 3px, #2f1f17 3px 44px);
       display: flex;
-      align-items: flex-end;
-      justify-content: space-around;
-      padding: 4px;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      padding-top: 12px;
+      padding-bottom: 0;
     }
-    .cd {
-      width: 16px;
-      height: 30px;
-      background: linear-gradient(135deg, #d9d0bd, #8b9c9c, #e2c38b);
-      border: 1px solid #eee;
-      box-shadow: 2px 2px #1c130d;
+    .sprite-wrap {
+      position: relative;
+      width: min(500px, 95vw);
+      height: 500px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
     }
-    .shopkeeper {
-      height: 96%;
-      max-width: 50%;
-      object-fit: contain;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45));
-      z-index: 2;
+    .sprite-wrap img {
+      height: 500px;
+      width: auto;
+      max-width: none;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 12px;
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,0.45));
+      transition: transform 0.2s ease;
+    }
+    .hop { animation: hopAnim 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes hopAnim {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-14px) scale(1.02, 0.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .img-fallback {
+      display: none;
+      padding: 20px;
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      background: rgba(0,0,0,0.35);
+      font-size: 0.9rem;
+      color: var(--accent);
+      text-align: center;
     }
 
-    .stats { display: flex; gap: 8px; margin-bottom: 12px; }
-    .stat {
-      background: #382d27;
-      border: 1px solid #6c5744;
+    .dialogue-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .speaker-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--accent); }
+    .dialogue-text {
+      min-height: 3.4em;
+      line-height: 1.75;
+      font-size: 1rem;
+      cursor: pointer;
+      white-space: pre-line;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    button.cmd {
+      background: var(--panel-2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button.cmd:hover { border-color: var(--accent); }
+    button.cmd:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .drawer {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drawer.open { display: flex; }
+    .cd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    .cd-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
-      flex: 1;
-      font-size: 12px;
-      color: #c8b69b;
-    }
-    .stat b { display: block; font-size: 18px; color: #f4e9d5; margin-top: 2px; }
-
-    .panel {
-      background: #332923;
-      border: 1px solid #80694e;
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 12px;
-    }
-    .speaker { font-size: 13px; color: #e2c38b; font-weight: bold; margin-bottom: 4px; }
-    #message { margin: 0; min-height: 3.2em; font-size: 15px; }
-
-    .choices-title { font-size: 13px; color: #c8b69b; margin-bottom: 8px; display: block; }
-    button {
-      display: block;
-      width: 100%;
-      border: 1px solid #b3946c;
-      background: #6b4b35;
-      color: #fff3df;
-      border-radius: 10px;
-      padding: 13px 14px;
-      margin: 8px 0;
-      font-size: 15px;
-      cursor: pointer;
       text-align: left;
+      color: var(--ink);
+      cursor: pointer;
     }
-    button:hover:not(:disabled) { background: #7d5940; }
-    button:active:not(:disabled) { transform: scale(0.99); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-sub { background: #4a3a30; border-color: #80694e; text-align: center; }
+    .cd-card:hover { border-color: var(--accent); }
+    .cd-card small { color: var(--muted); display: block; }
 
-    .cd-card {
-      background: #28201b;
-      border: 1px solid #6c5744;
-      border-radius: 10px;
-      padding: 12px;
-      margin: 8px 0;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
-    .cd-card h3 { margin: 0 0 4px; font-size: 16px; color: #f4e9d5; }
-    .cd-card p { margin: 4px 0; font-size: 13px; color: #d6c6b2; }
-    .muted { color: #c8b69b; font-size: 12px; text-align: center; margin-top: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .author-tools { display: none; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .author-tools.active { display: flex; }
   </style>
 </head>
 <body>
-<main>
-  <div class="sub">DAY 1　/　午後 2:00</div>
-  <h1>中古CDショップ「回転木馬」</h1>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <button class="secret-dot" id="logoTap" title="回転木馬">🎠</button>
+        <h1>回転木馬</h1>
+      </div>
+      <div class="status">
+        <span class="pill" id="timePill">14:00</span>
+        <span class="pill" id="lovePill">好感度: 0</span>
+        <button class="secret-dot" id="secretBtn">？</button>
+      </div>
+    </header>
 
-  <div class="scene">
-    <div class="shelf"><i class="cd" aria-hidden="true"></i><i class="cd" aria-hidden="true"></i><i class="cd" aria-hidden="true"></i></div>
-    <img id="shopkeeperImg" class="shopkeeper" src="" alt="店主">
-    <div class="shelf"><i class="cd" aria-hidden="true"></i><i class="cd" aria-hidden="true"></i><i class="cd" aria-hidden="true"></i></div>
+    <main class="stage">
+      <div class="sprite-wrap" id="spriteWrap" title="クリックで話しかける">
+        <img id="spriteImg" src="sprites/normal_norm.PNG" alt="店主" />
+        <div class="img-fallback" id="imgFallback">画像がうまく読めなかったみたいです。</div>
+      </div>
+    </main>
+
+    <section class="dialogue-box">
+      <div class="speaker-row">
+        <span id="speakerName">店主</span>
+        <span id="modeHint">クリックでスキップ / 行動で時間経過</span>
+      </div>
+      <div class="dialogue-text" id="dialogueText"></div>
+
+      <div class="drawer" id="cdDrawer">
+        <div class="cd-grid" id="cdGrid"></div>
+      </div>
+
+      <div class="drawer" id="quizDrawer">
+        <div id="quizPrompt" style="font-size:0.9rem;"></div>
+        <div style="display:flex; gap:8px;">
+          <input id="quizInput" placeholder="略称ではなくバンド名を入力…" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--ink);" />
+          <button class="cmd" id="quizSubmit">答える</button>
+          <button class="cmd" id="quizHint">ヒント</button>
+        </div>
+      </div>
+
+      <div class="controls" id="mainControls">
+        <button class="cmd" id="btnTalk">雑談する</button>
+        <button class="cmd" id="btnCd">CD棚を見る</button>
+        <button class="cmd" id="btnQuiz">略称クイズ</button>
+        <button class="cmd" id="btnTease">ちょっとからかう</button>
+        <button class="cmd" id="btnClose">閉店まで待つ</button>
+      </div>
+
+      <div class="author-tools" id="authorTools">
+        <span style="font-size:0.8rem; color:var(--accent); width:100%;">作者モード（表情テスト / 好感度操作）</span>
+      </div>
+    </section>
   </div>
 
-  <div class="stats">
-    <div class="stat">所持金<b id="money">¥1,200</b></div>
-    <div class="stat">評判<b id="rep">0</b></div>
-    <div class="stat">在庫<b id="stock">3枚</b></div>
+  <div class="modal-backdrop" id="secretModal">
+    <div class="modal">
+      <div style="font-weight:bold;">合言葉を入力</div>
+      <input id="secretInput" placeholder="作者コード…" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="cmd" id="secretCancel">閉じる</button>
+        <button class="cmd" id="secretOk">確認</button>
+      </div>
+    </div>
   </div>
 
-  <section class="panel">
-    <div class="speaker">店主</div>
-    <p id="message">いらっしゃいませ。中古CDショップ「回転木馬」へようこそ。見るだけでも構いませんよ。</p>
-  </section>
+  <script>
+    const AUTHOR_CODE = "TEMP_CODE";
 
-  <section class="panel">
-    <span class="choices-title">どうしますか？</span>
-    <div id="menu"></div>
-  </section>
+    const SPRITES = {
+      normal: "sprites/normal_norm.PNG",
+      umm: "sprites/umm_ore.PNG",
+      happy: "sprites/happy_pa.PNG",
+      point: "sprites/koreossme.PNG",
+      kira: "sprites/kira_norm.PNG",
+      muu: "sprites/muu_gu.PNG",
+      kira_gu: "sprites/kira_gu_ase.PNG",
+      uresi: "sprites/uresi_norm.PNG",
+      koredayo: "sprites/koredayo.PNG",
+      ehehe: "sprites/ehehe_gu.PNG",
+      gusun: "sprites/gusun_ore.PNG",
+      uhok: "sprites/uhok_norm.PNG",
+      dislike: "sprites/dislike_norm.PNG"
+    };
 
-  <p class="muted">回転木馬 — 音楽と中古CDのお店 —</p>
-</main>
+    const CDS = [
+      { artist: "THE BASE HURTS", title: "『THE BASE HURTS』", note: "棚の端でちょっと色褪せてる", love: 2 },
+      { artist: "THE BROKEN", title: "『かにかま航海記』", note: "値札の裏に謎のメモ", love: 3 },
+      { artist: "THEE MICHAEL GANG ELEGANT", title: "『Bossanova Scape』", note: "店主の好きなCDランキングtop5に入ってる", love: 2 },
+      { artist: "吉岡拓也", title: "『幸せです。』", note: "昼下がりに似合う一枚", love: 1 }
+    ];
 
-<script>
-const IMAGES = {
-  shopkeeper: "shopkeeper.PNG"
-};
+    const QUIZZES = [
+      {
+        q: "TMGEの略は？",
+        hint: "一番好きなのは…うーーん……スイミング・ラジオですかね。\nあ、いえ…すみません。代表曲は『世界の終わり』ですね。",
+        answers: ["thee michelle gun elephant", "michelle gun elephant", "ミッシェル", "ミッシェルガンエレファント"],
+        ok: "kira",
+        reply: "おぉ！！さすがです！！ボクと好み合うかも。"
+      },
+      {
+        q: "BJCの略は？",
+        hint: "ごめんなさい、ボクそこまで詳しくなくて……。",
+        answers: ["blankey jet city", "ブランキー", "ブランキージェットシティ"],
+        ok: "kira_gu",
+        reply: "えっ。スゴいですね！！！"
+      },
+      {
+        q: "TBHの略は？",
+        hint: "やっぱり『リンダリンダ』ですかね。",
+        answers: ["the blue hearts", "blue hearts", "ブルーハーツ"],
+        ok: "happy",
+        reply: "さっすが！！どの曲も大好きです。"
+      },
+      {
+        q: "TBの略は？",
+        hint: "ボク、お酒飲めないけど『Red Eye』好きです。\n……うっ。涙がこぼれそうです。抱きしめたい。",
+        answers: ["the birthday", "birthday", "バースデイ", "バースデー"],
+        ok: "uresi",
+        reply: "へへ…ボクの好きなボーカルがいるバンドでサンドしちゃった。"
+      }
+    ];
 
-let money = 1200;
-let rep = 0;
-let stock = 3;
-let bought = false;
-let quizCleared = false;
+    const TALK_LINES = [
+      { expr: "koredayo", text: "いらっしゃい。回転木馬へようこそ。……まあ、見ての通りの小さな店です。" },
+      { expr: "umm", text: "昼ごはん？ さっき棚の裏で冷めたパンをかじりました。生活感とか言わないでください。" },
+      { expr: "muu", text: "18時過ぎるとベルの音だけ響くんですよね。……前オーナーが残した鍵、まだ重いままです。" },
+      { expr: "ehehe", text: "角の手入れは面倒ですけど、メガネがズレないのはちょっと便利です。" }
+    ];
 
-const $ = id => document.getElementById(id);
+    const state = {
+      love: 0,
+      step: 0,
+      talkCount: 0,
+      quizIdx: 0,
+      ended: false,
+      authorMode: false,
+      idleSec: 0,
+      idleFired: { s60: false, s180: false, s600: false },
+      typingTimer: null,
+      fullText: "",
+      tapCount: 0
+    };
 
-function init() {
-  const img = $("shopkeeperImg");
-  img.decoding = "async";
-  img.onerror = () => {
-    console.warn("画像の読み込みに失敗しました:", IMAGES.shopkeeper);
-    img.style.display = "none";
-  };
-  img.src = IMAGES.shopkeeper;
+    const el = {
+      img: document.getElementById("spriteImg"),
+      fallback: document.getElementById("imgFallback"),
+      spriteWrap: document.getElementById("spriteWrap"),
+      dialogue: document.getElementById("dialogueText"),
+      speaker: document.getElementById("speakerName"),
+      timePill: document.getElementById("timePill"),
+      lovePill: document.getElementById("lovePill"),
+      cdDrawer: document.getElementById("cdDrawer"),
+      cdGrid: document.getElementById("cdGrid"),
+      quizDrawer: document.getElementById("quizDrawer"),
+      quizPrompt: document.getElementById("quizPrompt"),
+      quizInput: document.getElementById("quizInput"),
+      authorTools: document.getElementById("authorTools"),
+      secretModal: document.getElementById("secretModal"),
+      secretInput: document.getElementById("secretInput")
+    };
 
-  updateStats();
-  showMainMenu();
-}
+    function formatTime() {
+      const hours = ["14:00", "15:30", "17:00", "18:00", "閉店"];
+      return hours[Math.min(state.step, hours.length - 1)];
+    }
 
-function say(text) {
-  $("message").textContent = text;
-}
+    function updateHud() {
+      el.timePill.textContent = formatTime();
+      el.lovePill.textContent = `好感度: ${state.love}`;
+    }
 
-function updateStats() {
-  $("money").textContent = "¥" + money.toLocaleString("ja-JP");
-  $("rep").textContent = rep;
-  $("stock").textContent = stock + "枚";
-}
+    function setSprite(key, hop = true) {
+      const src = SPRITES[key] || SPRITES.normal;
+      el.fallback.style.display = "none";
+      el.img.style.display = "block";
+      el.img.src = src;
+      if (hop) {
+        el.img.classList.remove("hop");
+        void el.img.offsetWidth;
+        el.img.classList.add("hop");
+      }
+    }
 
-function setMenu(html) {
-  $("menu").innerHTML = html;
-}
+    el.img.addEventListener("error", () => {
+      el.img.style.display = "none";
+      el.fallback.style.display = "block";
+      say("umm", "あれ？ ちゃんと画像ファイル読めてますよね…？", "店主（メタ）");
+    });
 
-function showMainMenu(keepMessage = false) {
-  if (!keepMessage) {
-    say("ゆっくりしていってくださいね。何かお探しですか？");
-  }
-  setMenu(`
-    <button onclick="openRecommend()">CDをおすすめしてもらう</button>
-    <button onclick="openTalk()">店主と話す</button>
-    <button onclick="openShelf()">商品棚を見る</button>
-    <button onclick="openQuiz()">CD当てクイズ ${quizCleared ? "（クリア済）" : ""}</button>
-  `);
-}
+    function say(expr, text, speaker = "店主", hop = true) {
+      clearTimeout(state.typingTimer);
+      state.fullText = text;
+      el.speaker.textContent = speaker;
+      setSprite(expr, hop);
+      el.dialogue.textContent = "";
+      let i = 0;
 
-function openRecommend() {
-  say("おすすめですか。少々お待ちください。……これなんてどうでしょう。");
-  setMenu(`
-    <div class="cd-card">
-      <h3>THE BASE HURTS —『青い衝動』</h3>
-      <p>ジャンル：パンクロック / ¥800</p>
-      <p>「少々青臭いですが、それが良いんです。……ボクの好みですけどね。」</p>
-    </div>
-    <button class="btn-sub" onclick="say('気に入っていただけたなら何よりです。'); showMainMenu(true);">戻る</button>
-  `);
-}
+      const tick = () => {
+        if (i >= text.length) return;
+        const ch = text[i++];
+        el.dialogue.textContent += ch;
+        const delay = /[。、…！？]/.test(ch) ? 140 : 34;
+        state.typingTimer = setTimeout(tick, delay);
+      };
+      tick();
+    }
 
-function openTalk() {
-  say("ボクの話ですか？大した話はありませんよ。……本当に。");
-  setMenu(`
-    <button onclick="say('この店ですか？音楽が聴ける場所くらい、自分で作ろうと思ったんです。')">このお店について</button>
-    <button onclick="say('好きな音楽？答えると長くなりますよ。……それでもいいなら、いつか話します。')">好きな音楽は？</button>
-    <button onclick="say('ボクの服がメイド服に見えるって……？失礼ですね。引きました。出禁です。……なんちゃって。')">その服、メイド服？</button>
-    <button class="btn-sub" onclick="showMainMenu()">戻る</button>
-  `);
-}
+    el.dialogue.addEventListener("click", () => {
+      clearTimeout(state.typingTimer);
+      el.dialogue.textContent = state.fullText;
+    });
 
-function openShelf(fromBuy = false) {
-  if (!fromBuy) {
-    say("こちらの商品はいかがでしょう。なかなか良い盤ですよ。");
-  }
-  const canBuy = !bought && money >= 800 && stock > 0;
-  setMenu(`
-    <div class="cd-card">
-      <h3>THE BASE HURTS —『青い衝動』</h3>
-      <p>中古CD / ¥800 ${bought ? "（購入済み）" : ""}</p>
-    </div>
-    <button ${canBuy ? "" : "disabled"} onclick="buyCD()">${bought ? "購入済み" : "¥800で購入する"}</button>
-    <button class="btn-sub" onclick="showMainMenu()">戻る</button>
-  `);
-}
+    function advanceTime(deltaLove = 0) {
+      state.love += deltaLove;
+      state.step += 1;
+      state.idleSec = 0;
+      updateHud();
+      if (state.step >= 4 && !state.ended) {
+        finishGame();
+      }
+    }
 
-function buyCD() {
-  if (bought || money < 800 || stock <= 0) return;
-  money -= 800;
-  stock--;
-  rep++;
-  bought = true;
-  updateStats();
-  say("お買い上げありがとうございます。……大事に聴いてくださいね。");
-  openShelf(true);
-}
+    function finishGame() {
+      state.ended = true;
+      document.querySelectorAll("#mainControls button").forEach(b => (b.disabled = true));
+      el.cdDrawer.classList.remove("open");
+      el.quizDrawer.classList.remove("open");
 
-function openQuiz() {
-  if (quizCleared) {
-    say("もう分かっているじゃないですか。……また新しい問題を用意しておきますね。");
-    setMenu(`<button class="btn-sub" onclick="showMainMenu()">戻る</button>`);
-    return;
-  }
-  say("この店主が好きそうな音楽はどれでしょう？");
-  setMenu(`
-    <button onclick="answerQuiz(true)">パンクロック</button>
-    <button onclick="answerQuiz(false, 'classic')">クラシック</button>
-    <button onclick="answerQuiz(false, 'enka')">演歌</button>
-    <button class="btn-sub" onclick="showMainMenu()">戻る</button>
-  `);
-}
+      if (state.love >= 6) {
+        say("uresi", "閉店しちゃいましたね。……お茶、淹れていきましょうか。常連さん限定です。");
+      } else if (state.love < 0) {
+        say("dislike", "……今日はもう閉めますね。また気が向いたら、今度は普通に話しかけてください。");
+      } else {
+        say("normal", "本日はありがとうございました。また棚を見に来てくださいね。");
+      }
+    }
 
-function answerQuiz(isCorrect, type) {
-  if (isCorrect) {
-    quizCleared = true;
-    rep++;
-    updateStats();
-    say("正解！……なかなか分かっているじゃないですか。");
-    setMenu(`<button class="btn-sub" onclick="showMainMenu()">戻る</button>`);
-  } else if (type === "classic") {
-    say("惜しいですね。嫌いというわけではありませんが……。");
-  } else {
-    say("それも良いですが、ボクの趣味とは少し違いますね。");
-  }
-}
+    CDS.forEach(cd => {
+      const btn = document.createElement("button");
+      btn.className = "cd-card";
+      btn.innerHTML = `<strong>${cd.artist}</strong><div>${cd.title}</div><small>${cd.note}</small>`;
+      btn.addEventListener("click", () => {
+        if (state.ended) return;
+        el.cdDrawer.classList.remove("open");
+        const bonus = cd.artist === "THE BROKEN" ? 1 : 0;
+        say("point", `${cd.title} を手に取ったんですね。……センス、ちょっとわかってきました。`);
+        advanceTime(cd.love + bonus);
+      });
+      el.cdGrid.appendChild(btn);
+    });
 
-init();
-</script>
+    document.getElementById("btnTalk").addEventListener("click", () => {
+      if (state.ended) return;
+      const line = TALK_LINES[state.talkCount % TALK_LINES.length];
+      state.talkCount += 1;
+      say(line.expr, line.text);
+      advanceTime(1);
+    });
+
+    document.getElementById("btnCd").addEventListener("click", () => {
+      if (state.ended) return;
+      el.quizDrawer.classList.remove("open");
+      el.cdDrawer.classList.toggle("open");
+    });
+
+    document.getElementById("btnQuiz").addEventListener("click", () => {
+      if (state.ended) return;
+      el.cdDrawer.classList.remove("open");
+      const idx = state.quizIdx % QUIZZES.length;
+      const q = QUIZZES[idx];
+      el.quizPrompt.textContent = `Q${idx + 1} / ${QUIZZES.length}：${q.q}`;
+      el.quizInput.value = "";
+      el.quizDrawer.classList.toggle("open");
+      if (el.quizDrawer.classList.contains("open")) {
+        setSprite("normal", true);
+      }
+    });
+
+    document.getElementById("quizHint").addEventListener("click", () => {
+      const q = QUIZZES[state.quizIdx % QUIZZES.length];
+      say("umm", `ヒント：\n${q.hint}`);
+    });
+
+    document.getElementById("quizSubmit").addEventListener("click", () => {
+      if (state.ended) return;
+      const raw = el.quizInput.value.trim().toLowerCase();
+      if (!raw) return;
+      const q = QUIZZES[state.quizIdx % QUIZZES.length];
+      const isBarrett = raw.includes("barrett") || raw.includes("バレット");
+      const isAbbrOnly = ["tmge", "bjc", "tbh", "tb"].includes(raw);
+      const hit = !isAbbrOnly && q.answers.some(a => raw.includes(a));
+      state.quizIdx += 1;
+      el.quizDrawer.classList.remove("open");
+
+      if (isBarrett) {
+        say("kira", "え……バレット知ってるんですか…？");
+        advanceTime(5);
+      } else if (isAbbrOnly) {
+        say("muu", "略称をそのまま返されてもクイズにならないですよ……！ ちゃんと名前で答えてください。");
+        advanceTime(0);
+      } else if (hit) {
+        say(q.ok, q.reply);
+        advanceTime(2);
+      } else {
+        say("uhok", "うーん…まあ、OKにしておきますけど。次はもうちょっと近づけてみてください。");
+        advanceTime(0);
+      }
+    });
+
+    document.getElementById("btnTease").addEventListener("click", () => {
+      if (state.ended) return;
+      if (state.love >= 4) {
+        say("ehehe", "……もう、そういう言い方できるのズルいですよ。");
+        advanceTime(2);
+      } else if (state.love < 0) {
+        say("dislike", "……そういうの、あんまり好きじゃないです。");
+        advanceTime(-2);
+      } else {
+        say("gusun", "……はいはい、冗談はほどほどに。……ちょっとだけ冷たくしますよ？");
+        advanceTime(-2);
+      }
+    });
+
+    document.getElementById("btnClose").addEventListener("click", () => {
+      if (!state.ended) finishGame();
+    });
+
+    el.spriteWrap.addEventListener("click", () => {
+      if (state.ended) return;
+      state.idleSec = 0;
+      say("umm", "……ん？ どうかしましたか。");
+    });
+
+    setInterval(() => {
+      if (document.hidden || state.ended) return;
+      state.idleSec += 1;
+      if (state.idleSec === 60 && !state.idleFired.s60) {
+        state.idleFired.s60 = true;
+        say("umm", "……あれ？ 固まってますか？ CD、迷ってるなら相談乗りますよ。");
+      } else if (state.idleSec === 180 && !state.idleFired.s180) {
+        state.idleFired.s180 = true;
+        say("muu", "……ずっとこっち見てますね。時計の音しか聞こえないの、ちょっと落ち着かないです。", "店主", false);
+      } else if (state.idleSec >= 600 && !state.idleFired.s600) {
+        state.idleFired.s600 = true;
+        say("gusun", "な…なんで何もしないんですか……ボクのこと、見えてます……？", "店主", true);
+      }
+    }, 1000);
+
+    const openSecret = () => {
+      el.secretInput.value = "";
+      el.secretModal.classList.add("open");
+    };
+    document.getElementById("secretBtn").addEventListener("click", openSecret);
+    document.getElementById("logoTap").addEventListener("click", () => {
+      state.tapCount += 1;
+      if (state.tapCount >= 3) {
+        state.tapCount = 0;
+        openSecret();
+      }
+    });
+    document.getElementById("secretCancel").addEventListener("click", () => el.secretModal.classList.remove("open"));
+    document.getElementById("secretOk").addEventListener("click", () => {
+      const val = el.secretInput.value.trim();
+      el.secretModal.classList.remove("open");
+      if (val === AUTHOR_CODE) {
+        state.authorMode = true;
+        el.authorTools.classList.add("active");
+        say("ehehe", "え…えっ、作者さん！！ まさか来てくれるなんて…！ ちゃんと描いてくれてありがとうございます。");
+      } else {
+        say("umm", "……？ なんの呪文ですか、それ。");
+      }
+    });
+
+    Object.keys(SPRITES).forEach(key => {
+      const b = document.createElement("button");
+      b.className = "cmd";
+      b.textContent = key;
+      b.addEventListener("click", () => say(key, `表情テスト：${key}`, "店主（テスト）"));
+      el.authorTools.appendChild(b);
+    });
+    const plusBtn = document.createElement("button");
+    plusBtn.className = "cmd";
+    plusBtn.textContent = "love +3";
+    plusBtn.addEventListener("click", () => { state.love += 3; updateHud(); });
+    el.authorTools.appendChild(plusBtn);
+
+    updateHud();
+    say("normal", "……あ、いらっしゃい。回転木馬へようこそ。");
+  </script>
 </body>
 </html>
