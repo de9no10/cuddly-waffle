@@ -35,6 +35,8 @@
       grid-template-rows: auto 1fr;
       gap: 10px;
     }
+
+    /* 上部ステータスバー */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -47,6 +49,8 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 7px 14px;
+      position: relative;
+      z-index: 10;
     }
     .brand { display: flex; align-items: center; gap: 8px; }
     .brand h1 { font-size: 1.05rem; margin: 0; letter-spacing: 0.06em; white-space: nowrap; }
@@ -57,6 +61,34 @@
       border-radius: 999px;
       padding: 4px 11px;
       white-space: nowrap;
+    }
+    .unlock-pill {
+      display: none;
+      background: linear-gradient(90deg, #ff9d6c, #c77dff);
+      color: #17121f;
+      font-weight: bold;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      animation: badgePop 0.35s ease;
+    }
+    .unlock-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+    @keyframes badgePop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .topic-new-tag {
+      display: inline-block;
+      margin-left: 6px;
+      background: #ff8c5a;
+      color: #1a1324;
+      font-size: 0.68rem;
+      font-weight: bold;
+      padding: 1px 7px;
+      border-radius: 999px;
+      vertical-align: middle;
     }
     .secret-dot {
       background: transparent;
@@ -69,6 +101,7 @@
     }
     .secret-dot:hover { border-color: var(--border); color: var(--ink); }
 
+    /* メイン画面（跳ねた時に切れないよう overflow は外す） */
     .main-grid {
       position: relative;
       display: grid;
@@ -76,7 +109,6 @@
       gap: 14px;
       border: 1px solid var(--border);
       border-radius: 22px;
-      overflow: hidden;
       min-height: 540px;
       background: #1b1524;
     }
@@ -87,16 +119,18 @@
       height: 100%;
       object-fit: cover;
       filter: blur(3px) brightness(0.88);
-      transform: scale(1.05);
+      border-radius: 22px;
       pointer-events: none;
       z-index: 0;
     }
+
+    /* 左ゾーン：上で見切れないようにする */
     .char-zone {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       min-height: 460px;
       height: 100%;
-      overflow: hidden;
+      overflow: visible;
     }
     .sprite-wrap {
       position: absolute;
@@ -108,14 +142,13 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
-      padding-bottom: 10px;
     }
     .sprite-layer {
       position: absolute;
-      bottom: 8px;
-      height: 90%;
+      bottom: -8px;
+      height: 98%;
       width: auto;
-      max-width: 98%;
+      max-width: 100%;
       object-fit: contain;
       object-position: bottom center;
       filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.5));
@@ -123,11 +156,14 @@
       pointer-events: none;
     }
     .sprite-layer.active { opacity: 1; pointer-events: auto; }
-    .hop { animation: hopAnim 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .hop {
+      animation: hopAnim 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     @keyframes hopAnim {
-      0% { transform: translateY(0); }
-      45% { transform: translateY(-10px); }
-      100% { transform: translateY(0); }
+      0% { transform: translateY(0) scaleY(1); }
+      35% { transform: translateY(-16px) scaleY(1.03); }
+      65% { transform: translateY(2px) scaleY(0.98); }
+      100% { transform: translateY(0) scaleY(1); }
     }
     .img-fallback {
       display: none;
@@ -139,7 +175,7 @@
       margin-bottom: 190px;
     }
 
-    /* 半透明ダーク＋ぼかしのダイアログ */
+    /* 半透明ダーク＋ぼかしのダイアログ（絶対配置でサイズ固定） */
     .vn-dialogue {
       position: absolute;
       left: 16px;
@@ -183,9 +219,22 @@
       min-height: 4.2em;
       overflow-y: auto;
     }
-    .next-arrow { position: absolute; right: 6px; bottom: 4px; font-size: 1.25rem; color: var(--accent); display: none; animation: blinkArrow 0.9s ease-in-out infinite; }
+    .next-arrow {
+      position: absolute;
+      right: 6px;
+      bottom: 4px;
+      font-size: 1.25rem;
+      color: var(--accent);
+      display: none;
+      animation: blinkArrow 0.9s ease-in-out infinite;
+    }
     .next-arrow.show { display: inline; }
-    @keyframes blinkArrow { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(3px); } }
+    @keyframes blinkArrow {
+      0%, 100% { opacity: 1; transform: translateY(0); }
+      50% { opacity: 0.35; transform: translateY(3px); }
+    }
+
+    /* 右ゾーン：ホームカード or 選択肢パネル */
     .menu-zone {
       position: relative;
       z-index: 1;
@@ -195,12 +244,16 @@
       justify-content: center;
       min-height: 0;
     }
-    .menu-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .menu-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
     .menu-cards.hidden { display: none; }
     .menu-card {
       font-family: var(--ud-font);
       position: relative;
-      background: linear-gradient(160deg, rgba(255,255,255,0.92), rgba(226,218,242,0.88));
+      background: linear-gradient(160deg, rgba(255,255,255,0.93), rgba(226,218,242,0.88));
       color: #211a30;
       border: 3px solid rgba(255, 255, 255, 0.92);
       border-radius: 18px;
@@ -230,6 +283,7 @@
     .menu-card .sub { font-size: 0.76rem; color: #564b6b; }
     .menu-card.wide { grid-column: 1 / -1; min-height: 86px; flex-direction: row; align-items: center; }
 
+    /* 大きめ選択肢パネル */
     .choice-panel {
       display: none;
       flex-direction: column;
@@ -242,7 +296,7 @@
       border-radius: 20px;
       padding: 16px;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
-      max-height: 100%;
+      max-height: 490px;
       overflow-y: auto;
     }
     .choice-panel.open { display: flex; }
@@ -267,7 +321,7 @@
     }
     .talk-grid, .cd-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px;
     }
     .talk-choice, .cd-choice {
@@ -278,15 +332,26 @@
       border-radius: 14px;
       padding: 12px 13px;
       text-align: left;
-      font-size: 0.84rem;
-      line-height: 1.45;
       cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1.45;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
-    .talk-choice:hover:not(:disabled), .cd-choice:hover:not(:disabled) { transform: translateY(-2px); border-color: #6d4c9c; }
+    .talk-choice:hover:not(:disabled), .cd-choice:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #6d4c9c;
+    }
     .talk-choice:disabled, .cd-choice:disabled { opacity: 0.48; cursor: not-allowed; }
     .cd-choice small { color: #5f5575; display: block; margin-top: 3px; }
-    .sold-tag { display: inline-block; margin-top: 6px; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: #6d4c9c; color: #fff; }
+    .sold-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #6d4c9c;
+      color: #fff;
+    }
     .quiz-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .quiz-row input {
       font-family: var(--ud-font);
@@ -298,18 +363,27 @@
       color: #1f182d;
       font-size: 0.95rem;
     }
-    button.cmd { font-family: var(--ud-font); background: #2b223b; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; cursor: pointer; }
+    button.cmd {
+      font-family: var(--ud-font);
+      background: #2b223b;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
 
+    /* 作者モード */
     .author-float {
       position: fixed;
-      top: 72px;
+      top: 68px;
       right: 12px;
       width: min(290px, calc(100vw - 24px));
-      max-height: calc(100dvh - 100px);
+      max-height: calc(100dvh - 90px);
       overflow-y: auto;
-      background: rgba(28, 25, 36, 0.92);
+      background: rgba(28, 25, 36, 0.94);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--accent);
       border-radius: 14px;
       padding: 12px;
@@ -317,25 +391,16 @@
       flex-direction: column;
       gap: 8px;
       z-index: 60;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
     }
     .author-float.active { display: flex; }
-    .author-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      color: var(--accent);
-      font-weight: bold;
-    }
+    .author-head { display: flex; justify-content: space-between; align-items: center; color: var(--accent); font-size: 0.85rem; font-weight: bold; }
     .author-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-    .author-grid button.cmd { padding: 6px 9px; font-size: 0.78rem; }
+    .author-grid button.cmd { padding: 5px 8px; font-size: 0.76rem; background: var(--panel-2); }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0,0,0,0.65);
-      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -345,7 +410,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -363,24 +428,15 @@
       background: var(--bg);
       color: var(--ink);
     }
+
     @media (max-width: 860px) {
-      body {
-        height: auto;
-        min-height: 100dvh;
-        overflow-y: auto;
-        padding: 8px;
-      }
-      .app { min-height: calc(100dvh - 16px); grid-template-rows: auto auto; gap: 8px; }
-      header { padding: 8px 10px; }
-      .status { font-size: 0.76rem; gap: 4px; }
-      .pill { padding: 3px 8px; }
       .main-grid { grid-template-columns: 1fr; min-height: auto; }
       .char-zone { min-height: 410px; }
       .menu-zone { padding: 0 12px 14px; }
-      .vn-dialogue { left: 10px; right: 10px; bottom: 10px; min-height: 132px; }
-      .menu-cards { gap: 8px; }
+      .menu-cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .menu-card { min-height: 86px; padding: 12px; }
       .menu-card .title { font-size: 0.96rem; }
+      .vn-dialogue { left: 10px; right: 10px; bottom: 10px; min-height: 132px; }
     }
   </style>
 </head>
@@ -396,104 +452,113 @@
         <span class="pill" id="lovePill">好感度: 0</span>
         <span class="pill" id="moneyPill">所持金: ¥10,000</span>
         <span class="pill" id="savePill">貯金: ¥0</span>
+        <span class="unlock-pill" id="orangeUnlockPill">雑談 "オレンジ髪の少年の話について"が解除されました！</span>
         <button class="secret-dot" id="secretBtn">？</button>
       </div>
     </header>
 
-  <div class="main-grid">
-    <svg class="bg-layer" viewBox="0 0 900 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#49355c" />
-          <stop offset="60%" stop-color="#281e36" />
-          <stop offset="100%" stop-color="#14101a" />
-        </linearGradient>
-      </defs>
-      <rect width="900" height="410" fill="url(#skyGrad)" />
-      <rect x="64" y="46" width="180" height="150" rx="14" fill="#6b4969" opacity="0.45" />
-      <circle cx="725" cy="145" r="78" fill="none" stroke="#c7b5e8" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="6 6" />
-      <rect x="44" y="255" width="812" height="12" rx="4" fill="#3a2f4a" />
-    </svg>
+    <div class="main-grid">
+      <svg class="bg-layer" viewBox="0 0 900 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#49355c" />
+            <stop offset="60%" stop-color="#281e36" />
+            <stop offset="100%" stop-color="#14101a" />
+          </linearGradient>
+        </defs>
+        <rect width="900" height="410" fill="url(#skyGrad)" />
+        <rect x="64" y="46" width="180" height="150" rx="14" fill="#6b4969" opacity="0.45" />
+        <circle cx="725" cy="145" r="78" fill="none" stroke="#c7b5e8" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="6 6" />
+        <rect x="44" y="255" width="812" height="12" rx="4" fill="#3a2f4a" />
+      </svg>
 
-    <section class="char-zone">
-      <div class="sprite-wrap" id="spriteWrap" title="クリックで話しかける">
-        <img id="spriteA" class="sprite-layer active" src="sprites/normal_norm.PNG" alt="店主" />
-        <img id="spriteB" class="sprite-layer" src="sprites/normal_norm.PNG" alt="店主" />
-        <div class="img-fallback" id="imgFallback">画像がうまく読めなかったみたいです。</div>
-      </div>
-      <div class="vn-dialogue">
-        <div class="name-badge" id="speakerName">店主</div>
-        <div class="dialogue-text" id="dialogueText">
-          <span id="dialogueSpan"></span>
-          <span class="next-arrow" id="nextArrow">▼</span>
+      <!-- 左：店主＋上に重なるサイズ固定ダイアログ -->
+      <section class="char-zone">
+        <div class="sprite-wrap" id="spriteWrap" title="クリックで話しかける">
+          <img id="spriteA" class="sprite-layer active" src="sprites/normal_norm.PNG" alt="店主" />
+          <img id="spriteB" class="sprite-layer" src="sprites/normal_norm.PNG" alt="店主" />
+          <div class="img-fallback" id="imgFallback">画像がうまく読めなかったみたいです。</div>
         </div>
-      </div>
-    </section>
 
-    <aside class="menu-zone">
-      <div class="menu-cards" id="homeCards">
-        <button class="menu-card" id="openTalk">
-          <span class="tag">TALK</span>
-          <div class="title">雑談する</div>
-          <div class="sub">話題を選んでおしゃべり</div>
-        </button>
-        <button class="menu-card" id="openCd">
-          <span class="tag">SHELF</span>
-          <div class="title">CD棚を見る</div>
-          <div class="sub">全6枚の盤をチェック</div>
-        </button>
-        <button class="menu-card" id="openQuiz">
-          <span class="tag">QUIZ</span>
-          <div class="title">略称クイズ</div>
-          <div class="sub">バンド名を当てよう</div>
-        </button>
-        <button class="menu-card" id="btnTease">
-          <span class="tag">TEASE</span>
-          <div class="title">ちょっとからかう</div>
-          <div class="sub">反応をうかがう</div>
-        </button>
-        <button class="menu-card wide" id="btnClose">
-          <span class="tag">19:00</span>
-          <div class="title">閉店まで待つ</div>
-          <div class="sub">余りから20%貯金して精算</div>
-        </button>
-      </div>
+        <div class="vn-dialogue">
+          <div class="name-badge" id="speakerName">店主</div>
+          <div class="dialogue-text" id="dialogueText">
+            <span id="dialogueSpan"></span>
+            <span class="next-arrow" id="nextArrow">▼</span>
+          </div>
+        </div>
+      </section>
 
-      <div class="choice-panel" id="talkPanel">
-        <div class="panel-head">
-          <span class="panel-title">何を話しますか？</span>
-          <button class="back-btn js-back">戻る</button>
+      <!-- 右：ホームカード ⇄ 大きめ選択肢パネル -->
+      <aside class="menu-zone">
+        <div class="menu-cards" id="homeCards">
+          <button class="menu-card" id="openTalk">
+            <span class="tag">TALK</span>
+            <div class="title">雑談する</div>
+            <div class="sub">話題を選んでおしゃべり</div>
+          </button>
+          <button class="menu-card" id="openCd">
+            <span class="tag">SHELF</span>
+            <div class="title">CD棚を見る</div>
+            <div class="sub">全6枚の盤をチェック</div>
+          </button>
+          <button class="menu-card" id="openQuiz">
+            <span class="tag">QUIZ</span>
+            <div class="title">略称クイズ</div>
+            <div class="sub">バンド名を当てよう</div>
+          </button>
+          <button class="menu-card" id="btnTease">
+            <span class="tag">TEASE</span>
+            <div class="title">ちょっとからかう</div>
+            <div class="sub">反応をうかがう</div>
+          </button>
+          <button class="menu-card wide" id="btnClose">
+            <span class="tag">19:00</span>
+            <div class="title">閉店まで待つ</div>
+            <div class="sub">余りから20%貯金して精算</div>
+          </button>
         </div>
-        <div class="talk-grid" id="talkGrid"></div>
-      </div>
 
-      <div class="choice-panel" id="cdPanel">
-        <div class="panel-head">
-          <span class="panel-title">CD棚（購入すると10分経過）</span>
-          <button class="back-btn js-back">戻る</button>
+        <!-- 雑談の選択肢 -->
+        <div class="choice-panel" id="talkPanel">
+          <div class="panel-head">
+            <span class="panel-title">何を話しますか？</span>
+            <button class="back-btn js-back">戻る</button>
+          </div>
+          <div class="talk-grid" id="talkGrid"></div>
         </div>
-        <div class="cd-grid" id="cdGrid"></div>
-      </div>
 
-      <div class="choice-panel" id="quizPanel">
-        <div class="panel-head">
-          <span class="panel-title">略称クイズ</span>
-          <button class="back-btn js-back">戻る</button>
+        <!-- CD棚の選択肢 -->
+        <div class="choice-panel" id="cdPanel">
+          <div class="panel-head">
+            <span class="panel-title">CD棚（購入すると10分経過）</span>
+            <button class="back-btn js-back">戻る</button>
+          </div>
+          <div class="cd-grid" id="cdGrid"></div>
         </div>
-        <div id="quizPrompt" style="font-size:0.96rem; font-weight:bold;"></div>
-        <div class="quiz-row">
-          <input id="quizInput" placeholder="略称ではなくバンド名を入力…" />
-          <button class="cmd" id="quizSubmit">答える</button>
-          <button class="cmd" id="quizHint">ヒント</button>
+
+        <!-- 略称クイズの選択肢 -->
+        <div class="choice-panel" id="quizPanel">
+          <div class="panel-head">
+            <span class="panel-title">略称クイズ</span>
+            <button class="back-btn js-back">戻る</button>
+          </div>
+          <div id="quizPrompt" style="font-size:0.96rem; font-weight:bold;"></div>
+          <div class="quiz-row">
+            <input id="quizInput" placeholder="略称ではなくバンド名を入力…" />
+            <button class="cmd" id="quizSubmit">答える</button>
+            <button class="cmd" id="quizHint">ヒント</button>
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </div>
   </div>
 
+  <!-- 作者モード -->
   <aside class="author-float" id="authorTools">
     <div class="author-head">
       <span>作者モード（表情 / 好感度）</span>
-      <button class="secret-dot" id="authorClose" title="閉じる">✕</button>
+      <button class="secret-dot" id="authorClose">✕</button>
     </div>
     <div class="author-grid" id="authorGrid"></div>
   </aside>
@@ -513,14 +578,24 @@
     const AUTHOR_CODE = "TEMP_CODE";
     const MAX_STEPS = 30;
     const INITIAL_MONEY = 10000;
+
     const SPRITES = {
-      normal: "sprites/normal_norm.PNG", umm: "sprites/umm_ore.PNG", happy: "sprites/happy_pa.PNG",
-      point: "sprites/koreossme.PNG", kira: "sprites/kira_norm.PNG", muu: "sprites/muu_gu.PNG",
-      kira_gu: "sprites/kira_gu_ase.PNG", uresi: "sprites/uresi_norm.PNG", koredayo: "sprites/koredayo.PNG",
-      ehehe: "sprites/ehehe_gu.PNG", gusun: "sprites/gusun_ore.PNG", uhok: "sprites/uhok_norm.PNG",
+      normal: "sprites/normal_norm.PNG",
+      umm: "sprites/umm_ore.PNG",
+      happy: "sprites/happy_pa.PNG",
+      point: "sprites/koreossme.PNG",
+      kira: "sprites/kira_norm.PNG",
+      muu: "sprites/muu_gu.PNG",
+      kira_gu: "sprites/kira_gu_ase.PNG",
+      uresi: "sprites/uresi_norm.PNG",
+      koredayo: "sprites/koredayo.PNG",
+      ehehe: "sprites/ehehe_gu.PNG",
+      gusun: "sprites/gusun_ore.PNG",
+      uhok: "sprites/uhok_norm.PNG",
       dislike: "sprites/dislike_norm.PNG"
     };
-    Object.values(SPRITES).forEach(src => { const image = new Image(); image.src = src; });
+
+    Object.values(SPRITES).forEach(src => { const pre = new Image(); pre.src = src; });
 
     const CDS = [
       { id: "base", artist: "THE BASE HURTS", title: "『THE BASE HURTS』", price: 1800, note: "棚の端でちょっと色褪せてる", love: 2, sold: false },
@@ -530,12 +605,48 @@
       { id: "groovers", artist: "THE GROOMERS", title: "『水のない夜道』", price: 2100, note: "ギターの音だけ異常にカッコいい", love: 2, sold: false },
       { id: "monday", artist: "THE MONDAY", title: "『赤い自転車』", price: 1900, note: "雨の日に聴くとじわっとくる", love: 2, sold: false }
     ];
+
     const QUIZZES = [
-      { abbr: "TMGE", q: "TMGEはなんの略？", hint: [{ expr: "umm", text: "ヒント：\n一番好きなのは…うーーん……スイミング・ラジオですかね。" }, { expr: "kira_gu", text: "あ、いえ…すみません。\n代表曲は『世界の終わり』ですね。" }], answers: ["thee michelle gun elephant", "michelle gun elephant", "ミッシェル", "ミッシェルガンエレファント"], ok: "kira", reply: "おぉ！！さすがです！！ボクと好み合うかも。" },
-      { abbr: "BJC", q: "BJCはなんの略？", hint: [{ expr: "umm", text: "ヒント：\nごめんなさい、ボクそこまで詳しくなくて……。" }], answers: ["blankey jet city", "ブランキー", "ブランキージェットシティ"], ok: "kira_gu", reply: "えっ。スゴいですね！！！" },
-      { abbr: "TBH", q: "TBHはなんの略？", hint: [{ expr: "happy", text: "ヒント：\nやっぱり『リンダリンダ』ですかね。" }], answers: ["the blue hearts", "blue hearts", "ブルーハーツ"], ok: "happy", reply: "さっすが！！どの曲も大好きです。" },
-      { abbr: "TB", q: "TBはなんの略？", hint: [{ expr: "umm", text: "ヒント：\nボク、お酒飲めないけど『Red Eye』好きです。" }, { expr: "gusun", text: "……うっ。涙がこぼれそうです。抱きしめたい。" }], answers: ["the birthday", "birthday", "バースデイ", "バースデー"], ok: "uresi", reply: "へへ…ボクの好きなボーカルがいるバンドでサンドしちゃった。" }
+      {
+        abbr: "TMGE",
+        q: "TMGEはなんの略？",
+        hint: [
+          { expr: "umm", text: "ヒント：\n一番好きなのは…うーーん……スイミング・ラジオですかね。" },
+          { expr: "kira_gu", text: "あ、いえ…すみません。\n代表曲は『世界の終わり』ですね。" }
+        ],
+        answers: ["thee michelle gun elephant", "michelle gun elephant", "ミッシェル", "ミッシェルガンエレファント"],
+        ok: "kira",
+        reply: "おぉ！！さすがです！！ボクと好み合うかも。"
+      },
+      {
+        abbr: "BJC",
+        q: "BJCはなんの略？",
+        hint: [{ expr: "umm", text: "ヒント：\nごめんなさい、ボクそこまで詳しくなくて……。" }],
+        answers: ["blankey jet city", "ブランキー", "ブランキージェットシティ"],
+        ok: "kira_gu",
+        reply: "えっ。スゴいですね！！！"
+      },
+      {
+        abbr: "TBH",
+        q: "TBHはなんの略？",
+        hint: [{ expr: "happy", text: "ヒント：\nやっぱり『リンダリンダ』ですかね。" }],
+        answers: ["the blue hearts", "blue hearts", "ブルーハーツ"],
+        ok: "happy",
+        reply: "さっすが！！どの曲も大好きです。"
+      },
+      {
+        abbr: "TB",
+        q: "TBはなんの略？",
+        hint: [
+          { expr: "umm", text: "ヒント：\nボク、お酒飲めないけど『Red Eye』好きです。" },
+          { expr: "gusun", text: "……うっ。涙がこぼれそうです。抱きしめたい。" }
+        ],
+        answers: ["the birthday", "birthday", "バースデイ", "バースデー"],
+        ok: "uresi",
+        reply: "へへ…ボクの好きなボーカルがいるバンドでサンドしちゃった。"
+      }
     ];
+
     const TALK_TOPICS = [
       {
         id: "town",
@@ -551,7 +662,7 @@
       },
       {
         id: "orange_boy",
-        label: "オレンジ髪の少年について",
+        label: "オレンジ髪の少年の話について",
         unlockBy: "recent",
         love: 1,
         lines: [
@@ -601,7 +712,7 @@
         label: "お昼ごはん・休憩のこと",
         love: 1,
         lines: [
-          { expr: "umm", text: "昼ごはん？\nさっき棚の裏で冷めたパンをかじりました。" },
+          { expr: "umm", text: "昼ごはん？\nさっき棚の裏で\n冷めたパンをかじりました。" },
           { expr: "muu", text: "生活感とか言わないでください。" }
         ]
       },
@@ -620,7 +731,7 @@
         love: 1,
         lines: [
           { expr: "muu", text: "18時過ぎると\nベルの音だけ響くんですよね。" },
-          { expr: "gusun", text: "……静寂を感じます。" }
+          { expr: "gusun", text: "……前オーナーが残した鍵、\nまだ重いままです。" }
         ]
       },
       {
@@ -629,7 +740,7 @@
         love: 2,
         lines: [
           { expr: "kira", text: "ミッシェルの話、\nしちゃっていいんですか……？" },
-          { expr: "happy", text: "ギターの音も雰囲気も\n全部好きで、語ると\n閉店時間過ぎちゃいますよ。" }
+          { expr: "happy", text: "ギターの音もスーツの雰囲気も\n全部好きで、語ると\n閉店時間過ぎちゃいますよ。" }
         ]
       },
       {
@@ -649,99 +760,153 @@
           { expr: "normal", text: "雨の日は湿気で紙ジャケットが\n心配になるんですよね。" },
           { expr: "uresi", text: "でも、雨音の中で聴く古い盤って\n悪くないです。" }
         ]
+      },
+      {
+        id: "pop_memo",
+        label: "値札の手書きメモのこと",
+        love: 2,
+        lines: [
+          { expr: "uhok", text: "うわ、読んでたんですか……！" },
+          { expr: "ehehe", text: "あれ、夜中に書いたやつだから\nちょっと恥ずかしいんですよね。" },
+          { expr: "koredayo", text: "でも、気になって手に取って\nくれたなら書いた甲斐ありました。" }
+        ]
+      },
+      {
+        id: "before_shop",
+        label: "昔のこと・店の前",
+        love: 2,
+        lines: [
+          { expr: "umm", text: "ここを継ぐ前は……\nずっと部屋で音楽ばっか聴いてました。" },
+          { expr: "normal", text: "外に出るの、\nあんまり得意じゃなくて。" },
+          { expr: "uresi", text: "だから今、こうして話せてるの\n自分でもちょっと不思議です。" }
+        ]
+      },
+      {
+        id: "prev_owner",
+        label: "前の店主のこと",
+        love: 2,
+        lines: [
+          { expr: "uhok", text: "えっ、前の店主さんですか？" },
+          { expr: "umm", text: "うーん……ちょっと変わった人で、\nいつも急に旅に出ちゃうんですよ。" },
+          { expr: "normal", text: "気づいたら\n「しばらく頼んだぞ」って\nメモと鍵だけ置かれてて。" },
+          { expr: "ehehe", text: "でも、ボクが音楽好きになったのは\nたぶんあの人のせいです。" },
+          { expr: "uresi", text: "……いつかフラッと帰ってきた時、\n笑ってもらえるように\nちゃんと守っておかないと、ですね。" }
+        ]
       }
     ];
+
     const state = {
-      love: 0, step: 0, money: INITIAL_MONEY, savings: 0, quizCount: 0, ended: false,
-      reopenReady: false, reopenTimer: null, authorMode: false, idleSec: 0,
-      idleFired: { s60: false, s180: false, s600: false }, typingTimer: null,
-      isTyping: false, fullText: "", queue: [], speaker: "店主", tapCount: 0,
-      activeImgKey: "A", heardTopics: new Set()
+      love: 0, step: 0, money: INITIAL_MONEY, savings: 0, quizCount: 0,
+      ended: false, reopenReady: false, reopenTimer: null, authorMode: false,
+      idleSec: 0, idleFired: { s60: false, s180: false, s600: false },
+      typingTimer: null, isTyping: false, fullText: "", queue: [], speaker: "店主",
+      tapCount: 0, activeImgKey: "A", heardTopics: new Set()
     };
+
     const el = {
-      imgA: document.getElementById("spriteA"), imgB: document.getElementById("spriteB"),
-      fallback: document.getElementById("imgFallback"), spriteWrap: document.getElementById("spriteWrap"),
-      dialogue: document.getElementById("dialogueText"), dialogueSpan: document.getElementById("dialogueSpan"),
-      nextArrow: document.getElementById("nextArrow"), speaker: document.getElementById("speakerName"),
-      timePill: document.getElementById("timePill"), lovePill: document.getElementById("lovePill"),
-      moneyPill: document.getElementById("moneyPill"), savePill: document.getElementById("savePill"),
-      homeCards: document.getElementById("homeCards"), talkPanel: document.getElementById("talkPanel"),
-      cdPanel: document.getElementById("cdPanel"), quizPanel: document.getElementById("quizPanel"),
-      talkGrid: document.getElementById("talkGrid"), cdGrid: document.getElementById("cdGrid"),
-      quizPrompt: document.getElementById("quizPrompt"), quizInput: document.getElementById("quizInput"),
+      imgA: document.getElementById("spriteA"),
+      imgB: document.getElementById("spriteB"),
+      fallback: document.getElementById("imgFallback"),
+      spriteWrap: document.getElementById("spriteWrap"),
+      dialogue: document.getElementById("dialogueText"),
+      dialogueSpan: document.getElementById("dialogueSpan"),
+      nextArrow: document.getElementById("nextArrow"),
+      speaker: document.getElementById("speakerName"),
+      timePill: document.getElementById("timePill"),
+      lovePill: document.getElementById("lovePill"),
+      moneyPill: document.getElementById("moneyPill"),
+      savePill: document.getElementById("savePill"),
+      orangeUnlockPill: document.getElementById("orangeUnlockPill"),
+      homeCards: document.getElementById("homeCards"),
+      talkPanel: document.getElementById("talkPanel"),
+      cdPanel: document.getElementById("cdPanel"),
+      quizPanel: document.getElementById("quizPanel"),
+      talkGrid: document.getElementById("talkGrid"),
+      cdGrid: document.getElementById("cdGrid"),
+      quizPrompt: document.getElementById("quizPrompt"),
+      quizInput: document.getElementById("quizInput"),
       openQuiz: document.getElementById("openQuiz"),
-      authorTools: document.getElementById("authorTools"), authorGrid: document.getElementById("authorGrid"),
+      authorTools: document.getElementById("authorTools"),
+      authorGrid: document.getElementById("authorGrid"),
       secretModal: document.getElementById("secretModal"),
       secretInput: document.getElementById("secretInput")
     };
-    const allCmdBtns = () => document.querySelectorAll(".menu-card, #quizPanel button");
-    const formatYen = amount => `¥${amount.toLocaleString("ja-JP")}`;
-    function formatTime() {
+
+    const formatYen = n => `¥${n.toLocaleString("ja-JP")}`;
+    const formatTime = () => {
       if (state.step >= MAX_STEPS) return "閉店（19:00）";
-      const minutes = 14 * 60 + state.step * 10;
-      return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}（19:00閉店）`;
+      const total = 14 * 60 + state.step * 10;
+      return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}（19:00閉店）`;
+    };
+
+    function showPanel(panelId) {
+      el.homeCards.classList.add("hidden");
+      el.talkPanel.classList.remove("open");
+      el.cdPanel.classList.remove("open");
+      el.quizPanel.classList.remove("open");
+      if (panelId) document.getElementById(panelId).classList.add("open");
+      else el.homeCards.classList.remove("hidden");
     }
+
+    document.querySelectorAll(".js-back").forEach(b => b.addEventListener("click", () => showPanel(null)));
+
     function updateHud() {
       el.timePill.textContent = formatTime();
       el.lovePill.textContent = `好感度: ${state.love}`;
       el.moneyPill.textContent = `所持金: ${formatYen(state.money)}`;
       el.savePill.textContent = `貯金: ${formatYen(state.savings)}`;
       el.openQuiz.disabled = state.ended || state.quizCount >= QUIZZES.length;
+      const isOrangeUnlocked = state.heardTopics.has("recent");
+      el.orangeUnlockPill.classList.toggle("show", isOrangeUnlocked);
     }
-    function showPanel(panelId) {
-      el.homeCards.classList.toggle("hidden", Boolean(panelId));
-      el.talkPanel.classList.toggle("open", panelId === "talkPanel");
-      el.cdPanel.classList.toggle("open", panelId === "cdPanel");
-      el.quizPanel.classList.toggle("open", panelId === "quizPanel");
-    }
-    document.querySelectorAll(".js-back").forEach(button => {
-      button.addEventListener("click", () => showPanel(null));
-    });
+
     function clearDialogueCompletely() {
       clearTimeout(state.typingTimer);
-      state.typingTimer = null;
       state.isTyping = false;
       state.fullText = "";
       state.queue = [];
       el.dialogueSpan.textContent = "";
       el.nextArrow.classList.remove("show");
     }
-    const activeImg = () => state.activeImgKey === "A" ? el.imgA : el.imgB;
-    const standbyImg = () => state.activeImgKey === "A" ? el.imgB : el.imgA;
-    function hop(img) { img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop"); }
-    function setSprite(key, shouldHop = true) {
+
+    function triggerHop(img) {
+      img.classList.remove("hop");
+      void img.offsetWidth;
+      img.classList.add("hop");
+    }
+
+    function setSprite(key, hop = true) {
       const src = SPRITES[key] || SPRITES.normal;
-      const current = activeImg(), next = standbyImg();
+      const active = state.activeImgKey === "A" ? el.imgA : el.imgB;
+      const standby = state.activeImgKey === "A" ? el.imgB : el.imgA;
       el.fallback.style.display = "none";
-      if (current.getAttribute("src") === src && current.complete && current.naturalWidth) {
-        if (shouldHop) hop(current);
+      if (active.getAttribute("src") === src) {
+        active.classList.add("active");
+        if (hop) triggerHop(active);
         return;
       }
-      let swapped = false;
       const swap = () => {
-        if (swapped) return;
-        swapped = true;
-        next.onload = null;
-        current.classList.remove("active", "hop");
-        next.classList.add("active");
+        active.classList.remove("active", "hop");
+        standby.classList.add("active");
         state.activeImgKey = state.activeImgKey === "A" ? "B" : "A";
-        if (shouldHop) hop(next);
+        if (hop) triggerHop(standby);
       };
-      next.onload = swap;
-      next.onerror = () => { next.onload = null; el.fallback.style.display = "block"; };
-      next.src = src;
-      if (next.complete && next.naturalWidth) swap();
+      standby.onload = () => { standby.onload = null; swap(); };
+      standby.src = src;
+      if (standby.complete && standby.naturalWidth > 0) { standby.onload = null; swap(); }
     }
+
     [el.imgA, el.imgB].forEach(img => img.addEventListener("error", () => {
       if (img.classList.contains("active")) { img.classList.remove("active"); el.fallback.style.display = "block"; }
     }));
-    function showLine(expr, text, speaker = "店主", shouldHop = true) {
+
+    function showLine(expr, text, speaker = "店主", hop = true) {
       clearTimeout(state.typingTimer);
       state.fullText = text;
       state.isTyping = true;
       el.nextArrow.classList.remove("show");
       el.speaker.textContent = speaker;
-      setSprite(expr, shouldHop);
+      setSprite(expr, hop);
       el.dialogueSpan.textContent = "";
       let i = 0;
       const tick = () => {
@@ -756,19 +921,17 @@
       };
       tick();
     }
-    function say(expr, text, speaker = "店主", shouldHop = true) {
-      clearDialogueCompletely();
-      state.speaker = speaker;
-      showLine(expr, text, speaker, shouldHop);
-    }
+
+    function say(expr, text, speaker = "店主", hop = true) { clearDialogueCompletely(); state.speaker = speaker; showLine(expr, text, speaker, hop); }
     function saySeq(lines, speaker = "店主") {
-      if (!lines || lines.length === 0) return;
+      if (!lines || !lines.length) return;
       clearDialogueCompletely();
       state.speaker = speaker;
       const [first, ...rest] = lines;
       state.queue = rest;
       showLine(first.expr, first.text, speaker, first.hop !== false);
     }
+
     function advanceDialogue() {
       if (state.isTyping) {
         clearTimeout(state.typingTimer);
@@ -783,9 +946,18 @@
       }
       return false;
     }
+
     el.dialogue.addEventListener("click", () => {
       advanceDialogue();
     });
+
+    el.spriteWrap.addEventListener("click", () => {
+      if (state.ended) return;
+      state.idleSec = 0;
+      if (advanceDialogue()) return;
+      say("umm", "……ん？ どうかしましたか。");
+    });
+
     function advanceTime(deltaLove = 0) {
       state.love += deltaLove;
       state.step += 1;
@@ -793,34 +965,52 @@
       updateHud();
       if (state.step >= MAX_STEPS && !state.ended) finishGame();
     }
-    function renderCdShelf() {
-      el.cdGrid.innerHTML = "";
-      CDS.forEach(cd => {
-        const button = document.createElement("button");
-        button.className = "cd-choice";
-        button.disabled = cd.sold || state.money < cd.price;
-        button.innerHTML = `<strong>${cd.artist}</strong><div>${cd.title}（${formatYen(cd.price)}）</div><small>${cd.note}</small>${cd.sold ? '<span class="sold-tag">SOLD OUT</span>' : ""}`;
-        button.addEventListener("click", () => {
-          if (state.ended || cd.sold || state.money < cd.price) return;
-          cd.sold = true;
-          state.money -= cd.price;
-          renderCdShelf();
-          showPanel(null);
-          const bonus = cd.artist === "THE BROKEN" ? 1 : 0;
-          say("point", `${cd.title} をお買い上げですね！ これで売り切れです。……センス、ちょっとわかってきました。`);
-          advanceTime(cd.love + bonus);
-        });
-        el.cdGrid.appendChild(button);
-      });
+
+    function resetGame() {
+      clearTimeout(state.reopenTimer);
+      state.love = 0; state.step = 0; state.money = INITIAL_MONEY; state.quizCount = 0;
+      state.ended = false; state.reopenReady = false; state.idleSec = 0;
+      state.idleFired = { s60: false, s180: false, s600: false };
+      state.heardTopics.clear();
+      CDS.forEach(cd => (cd.sold = false));
+      renderCdShelf();
+      renderTalkGrid();
+      showPanel(null);
+      document.querySelectorAll(".menu-card, #quizPanel button").forEach(b => (b.disabled = false));
+      document.querySelector("#btnClose .title").textContent = "閉店まで待つ";
+      updateHud();
+      say("normal", "……あ、いらっしゃい。また来てくれたんですね。");
     }
+
+    function finishGame() {
+      state.ended = true; state.reopenReady = false;
+      const savedNow = Math.floor(state.money * 0.2);
+      state.savings += savedNow; state.money -= savedNow;
+      updateHud();
+      document.querySelectorAll(".menu-card, #quizPanel button").forEach(b => (b.disabled = true));
+      showPanel(null);
+      const saveNote = savedNow > 0 ? `（余りから ${formatYen(savedNow)} 貯金しました）` : "";
+      if (state.love >= 6) say("uresi", `19時過ぎちゃいましたね。……お茶、淹れていきましょうか。常連さん限定です。${saveNote}`);
+      else if (state.love < 0) say("dislike", `……今日はもう閉めますね。また気が向いたら、今度は普通に話しかけてください。${saveNote}`);
+      else say("normal", `本日はありがとうございました。また棚を見に来てくださいね。${saveNote}`);
+      clearTimeout(state.reopenTimer);
+      state.reopenTimer = setTimeout(() => {
+        state.reopenReady = true;
+        const btn = document.getElementById("btnClose");
+        btn.disabled = false;
+        btn.querySelector(".title").textContent = "もう一度開店する";
+      }, 5000);
+    }
+
     function renderTalkGrid() {
       el.talkGrid.innerHTML = "";
       TALK_TOPICS.forEach(topic => {
         if (topic.unlockBy && !state.heardTopics.has(topic.unlockBy)) return;
-        const button = document.createElement("button");
-        button.className = "talk-choice";
-        button.textContent = topic.label;
-        button.addEventListener("click", () => {
+        const btn = document.createElement("button");
+        btn.className = "talk-choice";
+        const newBadge = topic.unlockBy ? '<span class="topic-new-tag">解放</span>' : "";
+        btn.innerHTML = `${topic.label}${newBadge}`;
+        btn.addEventListener("click", () => {
           if (state.ended) return;
           state.heardTopics.add(topic.id);
           renderTalkGrid();
@@ -828,85 +1018,70 @@
           saySeq(topic.lines);
           advanceTime(topic.love);
         });
-        el.talkGrid.appendChild(button);
+        el.talkGrid.appendChild(btn);
       });
     }
     renderTalkGrid();
-    function resetGame() {
-      clearTimeout(state.reopenTimer);
-      state.love = 0; state.step = 0; state.money = INITIAL_MONEY; state.quizCount = 0;
-      state.ended = false; state.reopenReady = false; state.idleSec = 0;
-      state.idleFired = { s60: false, s180: false, s600: false };
-      state.heardTopics.clear();
-      CDS.forEach(cd => { cd.sold = false; });
-      renderCdShelf(); renderTalkGrid(); showPanel(null);
-      allCmdBtns().forEach(button => { button.disabled = false; });
-      document.querySelector("#btnClose .title").textContent = "閉店まで待つ";
-      updateHud();
-      say("normal", "……あ、いらっしゃい。また来てくれたんですね。");
-    }
-    function finishGame() {
-      if (state.ended) return;
-      state.ended = true; state.reopenReady = false;
-      const savedNow = Math.floor(state.money * 0.2);
-      state.savings += savedNow;
-      state.money -= savedNow;
-      updateHud();
-      allCmdBtns().forEach(button => { button.disabled = true; });
-      showPanel(null);
-      const note = savedNow > 0 ? `（余りから ${formatYen(savedNow)} 貯金しました）` : "";
-      if (state.love >= 6) say("uresi", `19時過ぎちゃいましたね。……お茶、淹れていきましょうか。常連さん限定です。${note}`);
-      else if (state.love < 0) say("dislike", `……今日はもう閉めますね。また気が向いたら、今度は普通に話しかけてください。${note}`);
-      else say("normal", `本日はありがとうございました。また棚を見に来てくださいね。${note}`);
-      clearTimeout(state.reopenTimer);
-      state.reopenTimer = setTimeout(() => {
-        state.reopenReady = true;
-        const closeButton = document.getElementById("btnClose");
-        closeButton.disabled = false;
-        closeButton.querySelector(".title").textContent = "もう一度開店する";
-      }, 5000);
+
+    function renderCdShelf() {
+      el.cdGrid.innerHTML = "";
+      CDS.forEach(cd => {
+        const btn = document.createElement("button");
+        btn.className = "cd-choice";
+        btn.disabled = cd.sold || state.money < cd.price;
+        btn.innerHTML = `<strong>${cd.artist}</strong><div>${cd.title}（${formatYen(cd.price)}）</div><small>${cd.note}</small>${cd.sold ? '<span class="sold-tag">SOLD OUT</span>' : ""}`;
+        btn.addEventListener("click", () => {
+          if (state.ended || cd.sold || state.money < cd.price) return;
+          cd.sold = true; state.money -= cd.price;
+          renderCdShelf();
+          showPanel(null);
+          const bonus = cd.artist === "THE BROKEN" ? 1 : 0;
+          say("point", `${cd.title} をお買い上げですね！ これで売り切れです。……センス、ちょっとわかってきました。`);
+          advanceTime(cd.love + bonus);
+        });
+        el.cdGrid.appendChild(btn);
+      });
     }
     renderCdShelf();
-    document.getElementById("openTalk").addEventListener("click", () => {
-      if (!state.ended) showPanel("talkPanel");
-    });
-    document.getElementById("openCd").addEventListener("click", () => {
-      if (state.ended) return;
-      renderCdShelf();
-      showPanel("cdPanel");
-    });
+
+    document.getElementById("openTalk").addEventListener("click", () => { if (!state.ended) showPanel("talkPanel"); });
+    document.getElementById("openCd").addEventListener("click", () => { if (!state.ended) { renderCdShelf(); showPanel("cdPanel"); } });
     document.getElementById("openQuiz").addEventListener("click", () => {
       if (state.ended || state.quizCount >= QUIZZES.length) return;
-      const quiz = QUIZZES[state.quizCount];
-      el.quizPrompt.textContent = `Q${state.quizCount + 1} / ${QUIZZES.length}：${quiz.q}`;
+      const q = QUIZZES[state.quizCount];
+      el.quizPrompt.textContent = `Q${state.quizCount + 1} / ${QUIZZES.length}：${q.q}`;
       el.quizInput.value = "";
       showPanel("quizPanel");
       setSprite("normal", true);
     });
+
     document.getElementById("quizHint").addEventListener("click", () => {
       if (state.ended || state.quizCount >= QUIZZES.length) return;
       saySeq(QUIZZES[state.quizCount].hint);
     });
-    function extractInitials(text) {
-      return text.replace(/[^a-zA-Z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean).map(word => word[0].toLowerCase()).join("");
-    }
+
+    const extractInitials = str => str.replace(/[^a-zA-Z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean).map(w => w[0].toLowerCase()).join("");
+
     document.getElementById("quizSubmit").addEventListener("click", () => {
       if (state.ended || state.quizCount >= QUIZZES.length) return;
       const raw = el.quizInput.value.trim().toLowerCase();
       if (!raw) return;
-      const quiz = QUIZZES[state.quizCount];
-      const barrett = raw.includes("barrett") || raw.includes("バレット");
-      const abbrOnly = QUIZZES.some(item => item.abbr.toLowerCase() === raw);
-      const hit = !abbrOnly && quiz.answers.some(answer => raw.includes(answer));
-      const sameInitials = !abbrOnly && !hit && extractInitials(raw) === quiz.abbr.toLowerCase();
+      const q = QUIZZES[state.quizCount];
+      const isBarrett = raw.includes("barrett") || raw.includes("バレット");
+      const isAbbrOnly = ["tmge", "bjc", "tbh", "tb"].includes(raw);
+      const hit = !isAbbrOnly && q.answers.some(a => raw.includes(a));
+      const initials = extractInitials(raw);
+      const sameInitials = !isAbbrOnly && !hit && initials.length >= 2 && initials === q.abbr.toLowerCase();
       state.quizCount += 1;
       showPanel(null);
-      if (barrett) { say("kira", "え……THE BARRETT知ってるんですか…？"); advanceTime(5); }
-      else if (abbrOnly) { say("muu", "略称をそのまま返されてもクイズにならないですよ……！ ちゃんと名前で答えてください。"); advanceTime(1); }
-      else if (hit) { say(quiz.ok, quiz.reply); advanceTime(2); }
+      if (isBarrett) { say("kira", "え……THE BARRETT知ってるんですか…？"); advanceTime(5); }
+      else if (isAbbrOnly) { say("muu", "略称をそのまま返されてもクイズにならないですよ……！ ちゃんと名前で答えてください。"); advanceTime(1); }
+      else if (hit) { say(q.ok, q.reply); advanceTime(2); }
       else if (sameInitials) { say("uhok", "確かに同じだ！でもボクが思ってるのとは違いますね。"); advanceTime(1); }
       else { say("uhok", "不正解です。……うーん、次はもうちょっと近づけてみてください。"); advanceTime(1); }
+      updateHud();
     });
+
     document.getElementById("btnTease").addEventListener("click", () => {
       if (state.ended) return;
       showPanel(null);
@@ -914,46 +1089,43 @@
       else if (state.love < 0) { say("dislike", "……そういうの、あんまり好きじゃないです。"); advanceTime(-2); }
       else { say("gusun", "……はいはい、冗談はほどほどに。……ちょっとだけ冷たくしますよ？"); advanceTime(-2); }
     });
+
     document.getElementById("btnClose").addEventListener("click", () => {
       if (!state.ended) finishGame();
       else if (state.reopenReady) resetGame();
     });
-    el.spriteWrap.addEventListener("click", () => {
-      if (state.ended) return;
-      state.idleSec = 0;
-      // 会話中（文字送り中／次のセリフあり）なら中断せず次へ進める
-      if (advanceDialogue()) return;
-      say("umm", "……ん？ どうかしましたか。");
-    });
+
     setInterval(() => {
       if (document.hidden || state.ended) return;
       state.idleSec += 1;
       if (state.idleSec === 60 && !state.idleFired.s60) { state.idleFired.s60 = true; say("umm", "……あれ？ 固まってますか？ CD、迷ってるなら相談乗りますよ。"); }
       else if (state.idleSec === 180 && !state.idleFired.s180) { state.idleFired.s180 = true; say("muu", "……ずっとこっち見てますね。時計の音しか聞こえないの、ちょっと落ち着かないです。", "店主", false); }
-      else if (state.idleSec >= 600 && !state.idleFired.s600) { state.idleFired.s600 = true; say("gusun", "な…なんで何もしないんですか……ボクのこと、見えてます……？"); }
+      else if (state.idleSec >= 600 && !state.idleFired.s600) { state.idleFired.s600 = true; say("gusun", "な…なんで何もしないんですか……ボクのこと、見えてます……？", "店主", true); }
     }, 1000);
-    const openSecret = () => { el.secretInput.value = ""; el.secretModal.classList.add("open"); };
+
+    const openSecret = () => { el.secretInput.value = ""; document.getElementById("secretModal").classList.add("open"); };
     document.getElementById("secretBtn").addEventListener("click", openSecret);
     document.getElementById("logoTap").addEventListener("click", () => { if (++state.tapCount >= 3) { state.tapCount = 0; openSecret(); } });
-    document.getElementById("secretCancel").addEventListener("click", () => el.secretModal.classList.remove("open"));
+    document.getElementById("secretCancel").addEventListener("click", () => document.getElementById("secretModal").classList.remove("open"));
     document.getElementById("authorClose").addEventListener("click", () => el.authorTools.classList.remove("active"));
     document.getElementById("secretOk").addEventListener("click", () => {
-      el.secretModal.classList.remove("open");
-      if (el.secretInput.value.trim() === AUTHOR_CODE) {
-        state.authorMode = true; el.authorTools.classList.add("active");
-        say("ehehe", "え…えっ、作者さん！！ まさか来てくれるなんて…！ ちゃんと描いてくれてありがとうございます。");
-      } else say("umm", "……？ なんの呪文ですか、それ。");
+      const val = el.secretInput.value.trim();
+      document.getElementById("secretModal").classList.remove("open");
+      if (val === AUTHOR_CODE) { state.authorMode = true; el.authorTools.classList.add("active"); say("ehehe", "え…えっ、作者さん！！ まさか来てくれるなんて…！ ちゃんと描いてくれてありがとうございます。"); }
+      else say("umm", "……？ なんの呪文ですか、それ。");
     });
+
     Object.keys(SPRITES).forEach(key => {
-      const button = document.createElement("button");
-      button.className = "cmd"; button.textContent = key;
-      button.addEventListener("click", () => say(key, `表情テスト：${key}`, "店主（テスト）"));
-      el.authorGrid.appendChild(button);
+      const b = document.createElement("button");
+      b.className = "cmd"; b.textContent = key;
+      b.addEventListener("click", () => say(key, `表情テスト：${key}`, "店主（テスト）"));
+      el.authorGrid.appendChild(b);
     });
-    const plusButton = document.createElement("button");
-    plusButton.className = "cmd"; plusButton.textContent = "love +3";
-    plusButton.addEventListener("click", () => { state.love += 3; updateHud(); });
-    el.authorGrid.appendChild(plusButton);
+    const plusBtn = document.createElement("button");
+    plusBtn.className = "cmd"; plusBtn.textContent = "love +3";
+    plusBtn.addEventListener("click", () => { state.love += 3; updateHud(); });
+    el.authorGrid.appendChild(plusBtn);
+
     updateHud();
     say("normal", "……あ、いらっしゃい。回転木馬へようこそ。");
   </script>
