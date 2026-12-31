@@ -436,7 +436,10 @@
         if (shouldHop) hop(current);
         return;
       }
+      let swapped = false;
       const swap = () => {
+        if (swapped) return;
+        swapped = true;
         next.onload = null;
         current.classList.remove("active", "hop");
         next.classList.add("active");
