@@ -7,12 +7,13 @@
   <style>
     :root {
       --bg: #17151c;
-      --panel: #23202b;
-      --panel-2: #2d2938;
+      --panel: rgba(35, 32, 43, 0.78);
+      --panel-2: rgba(45, 41, 56, 0.85);
       --ink: #f2eef8;
       --muted: #b7b0c6;
       --accent: #c7b5e8;
-      --border: rgba(255, 255, 255, 0.14);
+      --border: rgba(255, 255, 255, 0.16);
+      --ud-font: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "UD デジタル 教科書体 NK-R", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
     }
     * { box-sizing: border-box; }
     body {
@@ -20,7 +21,7 @@
       min-height: 100vh;
       background: radial-gradient(circle at top, #282334, var(--bg) 70%);
       color: var(--ink);
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      font-family: var(--ud-font);
       display: flex;
       justify-content: center;
       padding: 12px;
@@ -41,6 +42,8 @@
       justify-content: space-between;
       gap: 8px;
       background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 14px;
@@ -73,14 +76,14 @@
       background: linear-gradient(180deg, #3a2d44 0%, #231b2d 55%, #17131d 100%);
       border: 1px solid var(--border);
       border-radius: 18px;
-      height: 410px;
+      height: 440px;
       width: 100%;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
       align-items: center;
-      padding-top: 12px;
+      padding-top: 8px;
       padding-bottom: 0;
     }
     .bg-layer {
@@ -92,12 +95,14 @@
       pointer-events: none;
       z-index: 0;
       opacity: 0.92;
+      filter: blur(1.5px);
+      transform: scale(1.03);
     }
     .sprite-wrap {
       position: relative;
       z-index: 1;
-      width: min(500px, 100%);
-      height: 500px;
+      width: min(620px, 100%);
+      height: 620px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -107,9 +112,11 @@
     .sprite-layer {
       position: absolute;
       top: 0;
-      height: 500px;
+      height: 640px;
       width: auto;
-      max-width: 100%;
+      max-width: none;
+      transform: scale(1.24);
+      transform-origin: top center;
       object-fit: cover;
       object-position: top center;
       border-radius: 12px;
@@ -121,9 +128,9 @@
     .sprite-layer.active { opacity: 1; pointer-events: auto; }
     .hop { animation: hopAnim 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes hopAnim {
-      0% { transform: translateY(0); }
-      45% { transform: translateY(-14px); }
-      100% { transform: translateY(0); }
+      0% { transform: scale(1.24) translateY(0); }
+      45% { transform: scale(1.24) translateY(-12px); }
+      100% { transform: scale(1.24) translateY(0); }
     }
     .img-fallback {
       display: none;
@@ -133,7 +140,7 @@
       padding: 20px;
       border: 1px dashed var(--accent);
       border-radius: 12px;
-      background: rgba(0,0,0,0.35);
+      background: rgba(0,0,0,0.45);
       font-size: 0.9rem;
       color: var(--accent);
       text-align: center;
@@ -141,38 +148,49 @@
 
     .dialogue-box {
       background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 20px 18px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
     }
-    .speaker-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 0.85rem; color: var(--accent); }
+    .speaker-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 0.88rem; color: var(--accent); }
     .dialogue-text {
-      position: relative; min-height: 3.4em; line-height: 1.75; font-size: 1rem;
-      cursor: pointer; white-space: pre-line; word-break: break-word; padding-right: 20px;
+      position: relative; min-height: 5.4em; line-height: 1.9; font-size: 1.06rem;
+      letter-spacing: 0.02em; cursor: pointer; white-space: pre-line;
+      word-break: break-word; padding-right: 24px;
     }
-    .next-arrow { position: absolute; right: 2px; bottom: 2px; font-size: 0.8rem; color: var(--accent); animation: blinkArrow 0.9s ease-in-out infinite; display: none; }
+    .dialogue-text.hidden { display: none; }
+    .talk-prompt-box { display: none; flex-direction: column; gap: 10px; min-height: 5.4em; justify-content: center; }
+    .talk-prompt-box.open { display: flex; }
+    .talk-prompt-title { font-size: 0.96rem; color: var(--accent); }
+    .next-arrow { position: absolute; right: 2px; bottom: 2px; font-size: 0.85rem; color: var(--accent); animation: blinkArrow 0.9s ease-in-out infinite; display: none; }
     .next-arrow.show { display: inline; }
     @keyframes blinkArrow { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(2px); } }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; }
     button.cmd {
+      font-family: var(--ud-font);
       background: var(--panel-2);
       color: var(--ink);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 9px 13px;
       font-size: 0.88rem;
       cursor: pointer;
       flex-shrink: 0;
     }
-    button.cmd:hover { border-color: var(--accent); }
+    button.cmd:hover:not(:disabled) { border-color: var(--accent); }
     button.cmd:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .drawer {
       background: var(--panel-2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -183,6 +201,7 @@
     .drawer.open { display: flex; }
     .quiz-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .quiz-row input {
+      font-family: var(--ud-font);
       flex: 1 1 180px;
       min-width: 0;
       padding: 8px;
@@ -191,8 +210,9 @@
       background: var(--bg);
       color: var(--ink);
     }
-    .cd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
-    .cd-card {
+    .cd-grid, .talk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .cd-card, .talk-card {
+      font-family: var(--ud-font);
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -201,8 +221,8 @@
       color: var(--ink);
       cursor: pointer;
     }
-    .cd-card:hover:not(:disabled) { border-color: var(--accent); }
-    .cd-card:disabled { opacity: 0.5; cursor: not-allowed; }
+    .cd-card:hover:not(:disabled), .talk-card:hover:not(:disabled) { border-color: var(--accent); }
+    .cd-card:disabled, .talk-card:disabled { opacity: 0.5; cursor: not-allowed; }
     .cd-card small { color: var(--muted); display: block; }
     .sold-tag {
       display: inline-block;
@@ -218,6 +238,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -237,6 +258,7 @@
       gap: 10px;
     }
     .modal input {
+      font-family: var(--ud-font);
       width: 100%;
       padding: 10px;
       border-radius: 8px;
@@ -246,6 +268,18 @@
     }
     .author-tools { display: none; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
     .author-tools.active { display: flex; }
+
+    @media (max-width: 600px) {
+      .stage { height: 350px; }
+      .sprite-layer { height: 520px; transform: scale(1.28); }
+      @keyframes hopAnim {
+        0% { transform: scale(1.28) translateY(0); }
+        45% { transform: scale(1.28) translateY(-10px); }
+        100% { transform: scale(1.28) translateY(0); }
+      }
+      .dialogue-box { padding: 16px 14px; }
+      .dialogue-text { font-size: 1rem; min-height: 5.8em; }
+    }
   </style>
 </head>
 <body>
@@ -311,9 +345,9 @@
       </div>
       <div class="dialogue-text" id="dialogueText"><span id="dialogueSpan"></span><span class="next-arrow" id="nextArrow">▼</span></div>
 
-      <div class="drawer" id="talkDrawer">
-        <div style="font-size:0.85rem; color:var(--muted);">どの話題で話しますか？</div>
-        <div class="cd-grid" id="talkGrid"></div>
+      <div class="talk-prompt-box" id="talkPromptBox">
+        <div class="talk-prompt-title">何を話しますか？</div>
+        <div class="talk-grid" id="talkGrid"></div>
       </div>
 
       <div class="drawer" id="cdDrawer">
@@ -400,7 +434,7 @@
       nextArrow: document.getElementById("nextArrow"), speaker: document.getElementById("speakerName"),
       timePill: document.getElementById("timePill"), lovePill: document.getElementById("lovePill"),
       moneyPill: document.getElementById("moneyPill"), savePill: document.getElementById("savePill"),
-      talkDrawer: document.getElementById("talkDrawer"), talkGrid: document.getElementById("talkGrid"),
+      talkPromptBox: document.getElementById("talkPromptBox"), talkGrid: document.getElementById("talkGrid"),
       cdDrawer: document.getElementById("cdDrawer"), cdGrid: document.getElementById("cdGrid"),
       quizDrawer: document.getElementById("quizDrawer"), quizPrompt: document.getElementById("quizPrompt"),
       quizInput: document.getElementById("quizInput"), btnQuiz: document.getElementById("btnQuiz"),
@@ -421,9 +455,19 @@
       el.btnQuiz.disabled = state.ended || state.quizCount >= QUIZZES.length;
     }
     function closeAllDrawers() {
-      el.talkDrawer.classList.remove("open");
+      el.talkPromptBox.classList.remove("open");
+      el.dialogue.classList.remove("hidden");
       el.cdDrawer.classList.remove("open");
       el.quizDrawer.classList.remove("open");
+    }
+    function clearDialogueCompletely() {
+      clearTimeout(state.typingTimer);
+      state.typingTimer = null;
+      state.isTyping = false;
+      state.fullText = "";
+      state.queue = [];
+      el.dialogueSpan.textContent = "";
+      el.nextArrow.classList.remove("show");
     }
     const activeImg = () => state.activeImgKey === "A" ? el.imgA : el.imgB;
     const standbyImg = () => state.activeImgKey === "A" ? el.imgB : el.imgA;
@@ -456,6 +500,8 @@
     }));
     function showLine(expr, text, speaker = "店主", shouldHop = true) {
       clearTimeout(state.typingTimer);
+      el.talkPromptBox.classList.remove("open");
+      el.dialogue.classList.remove("hidden");
       state.fullText = text;
       state.isTyping = true;
       el.nextArrow.classList.remove("show");
@@ -476,12 +522,13 @@
       tick();
     }
     function say(expr, text, speaker = "店主", shouldHop = true) {
-      state.queue = [];
+      clearDialogueCompletely();
       state.speaker = speaker;
       showLine(expr, text, speaker, shouldHop);
     }
     function saySeq(lines, speaker = "店主") {
       if (!lines || lines.length === 0) return;
+      clearDialogueCompletely();
       state.speaker = speaker;
       const [first, ...rest] = lines;
       state.queue = rest;
@@ -573,9 +620,13 @@
     renderCdShelf();
     document.getElementById("btnTalk").addEventListener("click", () => {
       if (state.ended) return;
-      const wasOpen = el.talkDrawer.classList.contains("open");
+      const isOpen = el.talkPromptBox.classList.contains("open");
       closeAllDrawers();
-      if (!wasOpen) el.talkDrawer.classList.add("open");
+      if (!isOpen) {
+        clearDialogueCompletely();
+        el.dialogue.classList.add("hidden");
+        el.talkPromptBox.classList.add("open");
+      }
     });
     document.getElementById("btnCd").addEventListener("click", () => {
       if (state.ended) return;
