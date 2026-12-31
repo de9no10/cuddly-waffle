@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #17151c;
-      --panel: rgba(35, 32, 43, 0.78);
-      --panel-2: rgba(45, 41, 56, 0.85);
+      --panel: rgba(35, 32, 43, 0.8);
+      --panel-2: rgba(45, 41, 56, 0.88);
       --ink: #f2eef8;
       --muted: #b7b0c6;
       --accent: #c7b5e8;
@@ -18,22 +18,23 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
+      height: 100dvh;
       background: radial-gradient(circle at top, #282334, var(--bg) 70%);
       color: var(--ink);
       font-family: var(--ud-font);
       display: flex;
       justify-content: center;
-      padding: 12px;
-      overflow-x: hidden;
+      padding: 10px 12px;
+      overflow: hidden;
     }
     .app {
       width: 100%;
-      max-width: 900px;
+      max-width: 1020px;
+      height: 100%;
       min-width: 0;
       display: grid;
       grid-template-rows: auto 1fr auto;
-      gap: 12px;
+      gap: 10px;
     }
     header {
       display: flex;
@@ -46,11 +47,11 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 8px 14px;
     }
     .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .brand h1 { font-size: 1.05rem; margin: 0; letter-spacing: 0.06em; white-space: nowrap; }
-    .status { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: var(--muted); align-items: center; }
+    .brand h1 { font-size: 1.1rem; margin: 0; letter-spacing: 0.06em; white-space: nowrap; }
+    .status { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.85rem; color: var(--muted); align-items: center; }
     .pill {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -66,7 +67,7 @@
       cursor: pointer;
       border-radius: 999px;
       padding: 4px 8px;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       flex-shrink: 0;
     }
     .secret-dot:hover { border-color: var(--border); color: var(--ink); }
@@ -76,15 +77,14 @@
       background: linear-gradient(180deg, #3a2d44 0%, #231b2d 55%, #17131d 100%);
       border: 1px solid var(--border);
       border-radius: 18px;
-      height: 455px;
+      min-height: 0;
       width: 100%;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
       align-items: center;
-      padding-top: 0;
-      padding-bottom: 0;
+      padding: 0;
     }
     .bg-layer {
       position: absolute;
@@ -101,8 +101,8 @@
     .sprite-wrap {
       position: relative;
       z-index: 1;
-      width: min(620px, 100%);
-      height: 620px;
+      width: min(680px, 100%);
+      height: 100%;
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -111,11 +111,10 @@
     }
     .sprite-layer {
       position: absolute;
-      top: -16px;
-      height: 560px;
+      top: -10px;
+      height: 120%;
       width: auto;
       max-width: none;
-      transform: scale(1.12);
       transform-origin: top center;
       object-fit: cover;
       object-position: top center;
@@ -128,9 +127,9 @@
     .sprite-layer.active { opacity: 1; pointer-events: auto; }
     .hop { animation: hopAnim 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes hopAnim {
-      0% { transform: scale(1.12) translateY(0); }
-      45% { transform: scale(1.12) translateY(-12px); }
-      100% { transform: scale(1.12) translateY(0); }
+      0% { transform: translateY(0); }
+      45% { transform: translateY(-10px); }
+      100% { transform: translateY(0); }
     }
     .img-fallback {
       display: none;
@@ -147,29 +146,32 @@
     }
 
     .dialogue-box {
+      position: relative;
       background: var(--panel);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 18px;
+      border-radius: 20px;
+      padding: 16px 20px 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
+      overflow-y: auto;
+      max-height: 45dvh;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
     }
-    .speaker-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 0.88rem; color: var(--accent); }
+    .speaker-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--accent); }
     .dialogue-text {
-      position: relative; min-height: 5.4em; line-height: 1.9; font-size: 1.06rem;
+      position: relative; min-height: 3.4em; line-height: 1.8; font-size: 1.1rem;
       letter-spacing: 0.02em; cursor: pointer; white-space: pre-line;
-      word-break: break-word; padding-right: 40px; padding-bottom: 18px;
+      word-break: break-word; padding: 2px 44px 10px 2px;
     }
     .dialogue-text.hidden { display: none; }
-    .talk-prompt-box { display: none; flex-direction: column; gap: 10px; min-height: 5.4em; justify-content: center; }
+    .talk-prompt-box { display: none; flex-direction: column; gap: 8px; min-height: 3.4em; justify-content: center; }
     .talk-prompt-box.open { display: flex; }
-    .talk-prompt-title { font-size: 0.96rem; color: var(--accent); }
-    .next-arrow { position: absolute; right: 16px; bottom: 10px; font-size: 1.25rem; line-height: 1; color: var(--accent); animation: blinkArrow 0.9s ease-in-out infinite; display: none; }
+    .talk-prompt-title { font-size: 0.98rem; color: var(--accent); }
+    .next-arrow { position: absolute; right: 12px; bottom: 6px; font-size: 1.25rem; line-height: 1; color: var(--accent); animation: blinkArrow 0.9s ease-in-out infinite; display: none; pointer-events: none; }
     .next-arrow.show { display: inline; }
     @keyframes blinkArrow { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(3px); } }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -179,8 +181,8 @@
       color: var(--ink);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.88rem;
+      padding: 8px 14px;
+      font-size: 0.9rem;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -193,7 +195,7 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 10px 12px;
       display: none;
       flex-direction: column;
       gap: 8px;
@@ -204,11 +206,12 @@
       font-family: var(--ud-font);
       flex: 1 1 180px;
       min-width: 0;
-      padding: 8px;
+      padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
+      font-size: 0.95rem;
     }
     .cd-grid, .talk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
     .cd-card, .talk-card {
@@ -216,7 +219,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 9px 11px;
       text-align: left;
       color: var(--ink);
       cursor: pointer;
@@ -270,16 +273,10 @@
     .author-tools.active { display: flex; }
 
     @media (max-width: 600px) {
-      .stage { height: 375px; }
-      .sprite-layer { top: -12px; height: 470px; transform: scale(1.16); }
-      @keyframes hopAnim {
-        0% { transform: scale(1.16) translateY(0); }
-        45% { transform: scale(1.16) translateY(-10px); }
-        100% { transform: scale(1.16) translateY(0); }
-      }
-      .dialogue-box { padding: 16px 14px; }
-      .dialogue-text { font-size: 1rem; min-height: 5.8em; padding-right: 34px; padding-bottom: 22px; }
-      .next-arrow { right: 12px; bottom: 8px; font-size: 1.15rem; }
+      .dialogue-box { padding: 14px 14px 12px; }
+      .dialogue-text { font-size: 1rem; min-height: 3.6em; padding: 2px 34px 12px 2px; }
+      .next-arrow { right: 8px; bottom: 4px; font-size: 1.15rem; }
+      button.cmd { padding: 7px 11px; font-size: 0.85rem; }
     }
   </style>
 </head>
@@ -356,7 +353,7 @@
       </div>
 
       <div class="drawer" id="quizDrawer">
-        <div id="quizPrompt" style="font-size:0.9rem;"></div>
+        <div id="quizPrompt" style="font-size:0.95rem;"></div>
         <div class="quiz-row">
           <input id="quizInput" placeholder="略称ではなくバンド名を入力…" />
           <button class="cmd" id="quizSubmit">答える</button>
