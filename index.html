@@ -156,6 +156,7 @@
     }
     .drawer.open { display: flex; }
     .cd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    .talk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
     .cd-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -243,6 +244,10 @@
         </div>
       </div>
 
+      <div class="drawer" id="talkDrawer">
+        <div class="talk-grid" id="talkGrid"></div>
+      </div>
+
       <div class="controls" id="mainControls">
         <button class="cmd" id="btnTalk">雑談する</button>
         <button class="cmd" id="btnCd">CD棚を見る</button>
@@ -325,11 +330,66 @@
       }
     ];
 
-    const TALK_LINES = [
-      { expr: "koredayo", text: "いらっしゃい。回転木馬へようこそ。……まあ、見ての通りの小さな店です。" },
-      { expr: "umm", text: "昼ごはん？ さっき棚の裏で冷めたパンをかじりました。生活感とか言わないでください。" },
-      { expr: "muu", text: "18時過ぎるとベルの音だけ響くんですよね。……前オーナーが残した鍵、まだ重いままです。" },
-      { expr: "ehehe", text: "角の手入れは面倒ですけど、メガネがズレないのはちょっと便利です。" }
+    const TALK_TOPICS = [
+      {
+        id: "town",
+        label: "町並みのこと",
+        love: 1,
+        lines: [
+          { expr: "uhok", text: "え？ここの町のことですか？" },
+          { expr: "happy", text: "じゃあ、遠くから来てくれたんですね。" },
+          { expr: "koredayo", text: "ここの町は面白いですよー。" },
+          { expr: "umm", text: "名前知ってます？" },
+          { expr: "ehehe", text: "…さすがに知ってるか。" }
+        ]
+      },
+      {
+        id: "orange_boy",
+        label: "オレンジ髪の少年について",
+        unlockBy: "town",
+        love: 1,
+        lines: [
+          { expr: "uhok", text: "え？そんなに気になるんですか？" },
+          { expr: "umm", text: "あー…えっと……" },
+          { expr: "normal", text: "人懐っこい子ですよ。いつも空気に話しかけてるけど…" },
+          { expr: "kira_gu", text: "名前は確か……ぱし…" },
+          { expr: "gusun", text: "すいません。忘れました。" }
+        ]
+      },
+      {
+        id: "recent",
+        label: "最近のこと",
+        love: 2,
+        lines: [
+          { expr: "kira", text: "あぁ！そうそう！！" },
+          { expr: "normal", text: "最近、妙なグループがよくここを通るんです。" },
+          { expr: "muu", text: "たまにそこのオレンジ髪の少年が話しかけてくるんですけど、\nそれがうるさくてうるさくて。" },
+          { expr: "umm", text: "確か通称……\"なないろ7人組\"。" },
+          { expr: "kira_gu", text: "この前なんて宣伝してきたんですよ？\nどーやら\"ゆーちゅーぶ\"っていうソフトで活動してるらしくって。" },
+          { expr: "gusun", text: "……いや、やめやめ。他のこと話しましょう。" }
+        ]
+      },
+      {
+        id: "intro",
+        label: "自己紹介してほしい",
+        love: 2,
+        lines: [
+          { expr: "uhok", text: "えっ。ボクの…？" },
+          { expr: "umm", text: "うーん……あー…そだなー…" },
+          { expr: "normal", text: "客と店員の関係でいたいので名前は教えないですけど…" },
+          { expr: "ehehe", text: "とにかく……ロックが好きです。\nあとチョコパフェとか…かな。" },
+          { expr: "gusun", text: "個性なくてすみません…" }
+        ]
+      },
+      {
+        id: "shop",
+        label: "店の名前『回転木馬』のこと",
+        love: 1,
+        lines: [
+          { expr: "koredayo", text: "レコードもCDも、ぐるぐる回って次の持ち主へ渡っていくから\n『回転木馬』なんです。" },
+          { expr: "ehehe", text: "……ちょっとカッコつけすぎですかね？" }
+        ]
+      }
     ];
 
     const state = {
@@ -343,6 +403,9 @@
       idleFired: { s60: false, s180: false, s600: false },
       typingTimer: null,
       fullText: "",
+      isTyping: false,
+      dialogueQueue: [],
+      heardTopics: new Set(),
       tapCount: 0
     };
 
@@ -359,6 +422,8 @@
       quizDrawer: document.getElementById("quizDrawer"),
       quizPrompt: document.getElementById("quizPrompt"),
       quizInput: document.getElementById("quizInput"),
+      talkDrawer: document.getElementById("talkDrawer"),
+      talkGrid: document.getElementById("talkGrid"),
       authorTools: document.getElementById("authorTools"),
       secretModal: document.getElementById("secretModal"),
       secretInput: document.getElementById("secretInput")
@@ -395,13 +460,17 @@
     function say(expr, text, speaker = "店主", hop = true) {
       clearTimeout(state.typingTimer);
       state.fullText = text;
+      state.isTyping = true;
       el.speaker.textContent = speaker;
       setSprite(expr, hop);
       el.dialogue.textContent = "";
       let i = 0;
 
       const tick = () => {
-        if (i >= text.length) return;
+        if (i >= text.length) {
+          state.isTyping = false;
+          return;
+        }
         const ch = text[i++];
         el.dialogue.textContent += ch;
         const delay = /[。、…！？]/.test(ch) ? 140 : 34;
@@ -412,8 +481,23 @@
 
     el.dialogue.addEventListener("click", () => {
       clearTimeout(state.typingTimer);
-      el.dialogue.textContent = state.fullText;
+      if (state.isTyping) {
+        el.dialogue.textContent = state.fullText;
+        state.isTyping = false;
+      } else if (state.dialogueQueue.length > 0) {
+        const next = state.dialogueQueue.shift();
+        say(next.expr, next.text);
+      } else {
+        el.dialogue.textContent = state.fullText;
+      }
     });
+
+    function saySeq(lines) {
+      if (!lines || !lines.length) return;
+      clearTimeout(state.typingTimer);
+      state.dialogueQueue = lines.slice(1);
+      say(lines[0].expr, lines[0].text);
+    }
 
     function advanceTime(deltaLove = 0) {
       state.love += deltaLove;
@@ -430,6 +514,7 @@
       document.querySelectorAll("#mainControls button").forEach(b => (b.disabled = true));
       el.cdDrawer.classList.remove("open");
       el.quizDrawer.classList.remove("open");
+      el.talkDrawer.classList.remove("open");
 
       if (state.love >= 6) {
         say("uresi", "閉店しちゃいましたね。……お茶、淹れていきましょうか。常連さん限定です。");
@@ -454,23 +539,44 @@
       el.cdGrid.appendChild(btn);
     });
 
+    function renderTalkGrid() {
+      el.talkGrid.innerHTML = "";
+      TALK_TOPICS.forEach(topic => {
+        if (topic.unlockBy && !state.heardTopics.has(topic.unlockBy)) return;
+        const btn = document.createElement("button");
+        btn.className = "cmd";
+        btn.textContent = topic.label;
+        btn.addEventListener("click", () => {
+          if (state.ended) return;
+          state.heardTopics.add(topic.id);
+          el.talkDrawer.classList.remove("open");
+          saySeq(topic.lines);
+          advanceTime(topic.love);
+          renderTalkGrid();
+        });
+        el.talkGrid.appendChild(btn);
+      });
+    }
+
     document.getElementById("btnTalk").addEventListener("click", () => {
       if (state.ended) return;
-      const line = TALK_LINES[state.talkCount % TALK_LINES.length];
-      state.talkCount += 1;
-      say(line.expr, line.text);
-      advanceTime(1);
+      el.cdDrawer.classList.remove("open");
+      el.quizDrawer.classList.remove("open");
+      el.talkDrawer.classList.toggle("open");
+      if (el.talkDrawer.classList.contains("open")) renderTalkGrid();
     });
 
     document.getElementById("btnCd").addEventListener("click", () => {
       if (state.ended) return;
       el.quizDrawer.classList.remove("open");
+      el.talkDrawer.classList.remove("open");
       el.cdDrawer.classList.toggle("open");
     });
 
     document.getElementById("btnQuiz").addEventListener("click", () => {
       if (state.ended) return;
       el.cdDrawer.classList.remove("open");
+      el.talkDrawer.classList.remove("open");
       const idx = state.quizIdx % QUIZZES.length;
       const q = QUIZZES[idx];
       el.quizPrompt.textContent = `Q${idx + 1} / ${QUIZZES.length}：${q.q}`;
