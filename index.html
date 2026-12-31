@@ -62,23 +62,36 @@
       padding: 4px 11px;
       white-space: nowrap;
     }
-    .unlock-pill {
-      display: none;
+
+    /* すぐ消える解放通知トースト */
+    .unlock-toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translate(-50%, -10px);
       background: linear-gradient(90deg, #ff9d6c, #c77dff);
       color: #17121f;
       font-weight: bold;
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
+      padding: 7px 16px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
       white-space: nowrap;
-      animation: badgePop 0.35s ease;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .unlock-pill.show { display: inline-flex; align-items: center; gap: 4px; }
-    @keyframes badgePop {
-      0% { transform: scale(0.8); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    .unlock-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
+
     .topic-new-tag {
       display: inline-block;
       margin-left: 6px;
@@ -101,7 +114,7 @@
     }
     .secret-dot:hover { border-color: var(--border); color: var(--ink); }
 
-    /* メイン画面（跳ねた時に切れないよう overflow は外す） */
+    /* メイン画面（枠内に収める） */
     .main-grid {
       position: relative;
       display: grid;
@@ -111,6 +124,7 @@
       border-radius: 22px;
       min-height: 540px;
       background: #1b1524;
+      overflow: hidden;
     }
     .bg-layer {
       position: absolute;
@@ -124,13 +138,13 @@
       z-index: 0;
     }
 
-    /* 左ゾーン：上で見切れないようにする */
+    /* 左ゾーン */
     .char-zone {
       position: relative;
       z-index: 2;
       min-height: 460px;
       height: 100%;
-      overflow: visible;
+      overflow: hidden;
     }
     .sprite-wrap {
       position: absolute;
@@ -145,8 +159,8 @@
     }
     .sprite-layer {
       position: absolute;
-      bottom: -8px;
-      height: 98%;
+      bottom: 0;
+      height: 92%;
       width: auto;
       max-width: 100%;
       object-fit: contain;
@@ -161,8 +175,8 @@
     }
     @keyframes hopAnim {
       0% { transform: translateY(0) scaleY(1); }
-      35% { transform: translateY(-16px) scaleY(1.03); }
-      65% { transform: translateY(2px) scaleY(0.98); }
+      35% { transform: translateY(-8px) scaleY(1.02); }
+      65% { transform: translateY(1px) scaleY(0.99); }
       100% { transform: translateY(0) scaleY(1); }
     }
     .img-fallback {
@@ -175,7 +189,7 @@
       margin-bottom: 190px;
     }
 
-    /* 半透明ダーク＋ぼかしのダイアログ（絶対配置でサイズ固定） */
+    /* 半透明ダーク＋ぼかしのダイアログ */
     .vn-dialogue {
       position: absolute;
       left: 16px;
@@ -221,14 +235,22 @@
     }
     .next-arrow {
       position: absolute;
-      right: 6px;
+      right: 8px;
       bottom: 4px;
       font-size: 1.25rem;
       color: var(--accent);
       display: none;
+      cursor: pointer;
+    }
+    .next-arrow.show {
+      display: inline;
       animation: blinkArrow 0.9s ease-in-out infinite;
     }
-    .next-arrow.show { display: inline; }
+    .next-arrow.is-dot {
+      font-size: 1.5rem;
+      font-weight: bold;
+      line-height: 1;
+    }
     @keyframes blinkArrow {
       0%, 100% { opacity: 1; transform: translateY(0); }
       50% { opacity: 0.35; transform: translateY(3px); }
@@ -441,6 +463,8 @@
   </style>
 </head>
 <body>
+  <div class="unlock-toast" id="unlockToast">雑談 "オレンジ髪の少年の話について"が解除されました！</div>
+
   <div class="app">
     <header>
       <div class="brand">
@@ -452,7 +476,6 @@
         <span class="pill" id="lovePill">好感度: 0</span>
         <span class="pill" id="moneyPill">所持金: ¥10,000</span>
         <span class="pill" id="savePill">貯金: ¥0</span>
-        <span class="unlock-pill" id="orangeUnlockPill">雑談 "オレンジ髪の少年の話について"が解除されました！</span>
         <button class="secret-dot" id="secretBtn">？</button>
       </div>
     </header>
@@ -797,10 +820,11 @@
 
     const state = {
       love: 0, step: 0, money: INITIAL_MONEY, savings: 0, quizCount: 0,
-      ended: false, reopenReady: false, reopenTimer: null, authorMode: false,
+      ended: false, reopenReady: false, reopenTimer: null, toastTimer: null, authorMode: false,
       idleSec: 0, idleFired: { s60: false, s180: false, s600: false },
       typingTimer: null, isTyping: false, fullText: "", queue: [], speaker: "店主",
-      tapCount: 0, activeImgKey: "A", heardTopics: new Set()
+      isAfterTalkDot: false, allowAfterDot: true,
+      tapCount: 0, activeImgKey: "A", heardTopics: new Set(), orangeNotified: false
     };
 
     const el = {
@@ -816,7 +840,7 @@
       lovePill: document.getElementById("lovePill"),
       moneyPill: document.getElementById("moneyPill"),
       savePill: document.getElementById("savePill"),
-      orangeUnlockPill: document.getElementById("orangeUnlockPill"),
+      unlockToast: document.getElementById("unlockToast"),
       homeCards: document.getElementById("homeCards"),
       talkPanel: document.getElementById("talkPanel"),
       cdPanel: document.getElementById("cdPanel"),
@@ -839,6 +863,15 @@
       return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}（19:00閉店）`;
     };
 
+    function showUnlockToast(text, duration = 4500) {
+      clearTimeout(state.toastTimer);
+      el.unlockToast.textContent = text;
+      el.unlockToast.classList.add("show");
+      state.toastTimer = setTimeout(() => {
+        el.unlockToast.classList.remove("show");
+      }, duration);
+    }
+
     function showPanel(panelId) {
       el.homeCards.classList.add("hidden");
       el.talkPanel.classList.remove("open");
@@ -856,17 +889,17 @@
       el.moneyPill.textContent = `所持金: ${formatYen(state.money)}`;
       el.savePill.textContent = `貯金: ${formatYen(state.savings)}`;
       el.openQuiz.disabled = state.ended || state.quizCount >= QUIZZES.length;
-      const isOrangeUnlocked = state.heardTopics.has("recent");
-      el.orangeUnlockPill.classList.toggle("show", isOrangeUnlocked);
     }
 
     function clearDialogueCompletely() {
       clearTimeout(state.typingTimer);
       state.isTyping = false;
+      state.isAfterTalkDot = false;
       state.fullText = "";
       state.queue = [];
       el.dialogueSpan.textContent = "";
-      el.nextArrow.classList.remove("show");
+      el.nextArrow.classList.remove("show", "is-dot");
+      el.nextArrow.textContent = "▼";
     }
 
     function triggerHop(img) {
@@ -900,11 +933,30 @@
       if (img.classList.contains("active")) { img.classList.remove("active"); el.fallback.style.display = "block"; }
     }));
 
+    function getAfterTalkLine() {
+      if (state.love >= 60) return { expr: "happy", text: "もっと沢山お話したいです！" };
+      if (state.love >= 20) return { expr: "normal", text: "他には何かありますか？" };
+      return { expr: "umm", text: "大事な予定、忘れてないですか？" };
+    }
+
+    function updateEndArrow() {
+      if (state.queue.length > 0) {
+        el.nextArrow.textContent = "▼";
+        el.nextArrow.classList.remove("is-dot");
+        el.nextArrow.classList.add("show");
+        state.isAfterTalkDot = false;
+      } else if (state.allowAfterDot && !state.ended) {
+        el.nextArrow.textContent = ".";
+        el.nextArrow.classList.add("show", "is-dot");
+        state.isAfterTalkDot = true;
+      }
+    }
+
     function showLine(expr, text, speaker = "店主", hop = true) {
       clearTimeout(state.typingTimer);
       state.fullText = text;
       state.isTyping = true;
-      el.nextArrow.classList.remove("show");
+      el.nextArrow.classList.remove("show", "is-dot");
       el.speaker.textContent = speaker;
       setSprite(expr, hop);
       el.dialogueSpan.textContent = "";
@@ -912,7 +964,7 @@
       const tick = () => {
         if (i >= text.length) {
           state.isTyping = false;
-          if (state.queue.length > 0) el.nextArrow.classList.add("show");
+          updateEndArrow();
           return;
         }
         const ch = text[i++];
@@ -937,11 +989,17 @@
         clearTimeout(state.typingTimer);
         el.dialogueSpan.textContent = state.fullText;
         state.isTyping = false;
-        if (state.queue.length > 0) el.nextArrow.classList.add("show");
+        updateEndArrow();
         return true;
       } else if (state.queue.length > 0) {
         const next = state.queue.shift();
         showLine(next.expr, next.text, state.speaker, next.hop !== false);
+        return true;
+      } else if (state.isAfterTalkDot) {
+        const after = getAfterTalkLine();
+        state.allowAfterDot = false;
+        say(after.expr, after.text);
+        state.allowAfterDot = true;
         return true;
       }
       return false;
@@ -968,10 +1026,13 @@
 
     function resetGame() {
       clearTimeout(state.reopenTimer);
+      clearTimeout(state.toastTimer);
+      el.unlockToast.classList.remove("show");
       state.love = 0; state.step = 0; state.money = INITIAL_MONEY; state.quizCount = 0;
       state.ended = false; state.reopenReady = false; state.idleSec = 0;
       state.idleFired = { s60: false, s180: false, s600: false };
       state.heardTopics.clear();
+      state.orangeNotified = false;
       CDS.forEach(cd => (cd.sold = false));
       renderCdShelf();
       renderTalkGrid();
@@ -1012,11 +1073,16 @@
         btn.innerHTML = `${topic.label}${newBadge}`;
         btn.addEventListener("click", () => {
           if (state.ended) return;
+          const justUnlockedOrange = topic.id === "recent" && !state.orangeNotified;
           state.heardTopics.add(topic.id);
           renderTalkGrid();
           showPanel(null);
           saySeq(topic.lines);
           advanceTime(topic.love);
+          if (justUnlockedOrange) {
+            state.orangeNotified = true;
+            showUnlockToast('雑談 "オレンジ髪の少年の話について"が解除されました！');
+          }
         });
         el.talkGrid.appendChild(btn);
       });
