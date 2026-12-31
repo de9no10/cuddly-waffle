@@ -535,18 +535,126 @@
       { abbr: "TB", q: "TBはなんの略？", hint: [{ expr: "umm", text: "ヒント：\nボク、お酒飲めないけど『Red Eye』好きです。" }, { expr: "gusun", text: "……うっ。涙がこぼれそうです。抱きしめたい。" }], answers: ["the birthday", "birthday", "バースデイ", "バースデー"], ok: "uresi", reply: "へへ…ボクの好きなボーカルがいるバンドでサンドしちゃった。" }
     ];
     const TALK_TOPICS = [
-      { id: "shop", label: "店の名前『回転木馬』のこと", love: 1, lines: [{ expr: "koredayo", text: "レコードもCDも、ぐるぐる回って次の持ち主へ渡っていくから\n『回転木馬』なんです。" }, { expr: "ehehe", text: "……ちょっとカッコつけすぎですかね？" }] },
-      { id: "lunch", label: "お昼ごはん・休憩のこと", love: 1, lines: [{ expr: "umm", text: "昼ごはん？\nさっき棚の裏で冷めたパンをかじりました。" }, { expr: "muu", text: "生活感とか言わないでください。" }] },
-      { id: "horns", label: "角とメガネのこと", love: 1, lines: [{ expr: "normal", text: "角の手入れは面倒ですけど、メガネがズレないのはちょっと便利です。" }, { expr: "ehehe", text: "……あ、勝手に触るのはダメですよ？" }] },
-      { id: "record", label: "最近ずっと聴いてる盤", love: 2, lines: [{ expr: "point", text: "最近は閉店後に、ちょっと古めのガレージロックばかり回してます。" }, { expr: "uresi", text: "音が荒いのに、不思議と落ち着くんですよね。" }] },
-      { id: "dusk", label: "夕暮れと閉店後のこと", love: 1, lines: [{ expr: "muu", text: "18時過ぎるとベルの音だけ響くんですよね。" }, { expr: "gusun", text: "……前オーナーが残した鍵、まだ重いままです。" }] },
-      { id: "michelle", label: "好きなバンドの話", love: 2, lines: [{ expr: "kira", text: "ミッシェルの話、しちゃっていいんですか……？" }, { expr: "happy", text: "ギターの音もスーツの雰囲気も全部好きで、\n語ると閉店時間過ぎちゃいますよ。" }] }
+      {
+        id: "town",
+        label: "町並みのこと",
+        love: 1,
+        lines: [
+          { expr: "uhok", text: "え？ここの町のことですか？" },
+          { expr: "happy", text: "じゃあ、遠くから来てくれたんですね。" },
+          { expr: "koredayo", text: "ここの町は面白いですよー。" },
+          { expr: "umm", text: "名前知ってます？" },
+          { expr: "ehehe", text: "…さすがに知ってるか。" }
+        ]
+      },
+      {
+        id: "orange_boy",
+        label: "オレンジ髪の少年について",
+        unlockBy: "town",
+        love: 1,
+        lines: [
+          { expr: "uhok", text: "え？そんなに気になるんですか？" },
+          { expr: "umm", text: "あー…えっと……" },
+          { expr: "normal", text: "人懐っこい子ですよ。いつも空気に話しかけてるけど…" },
+          { expr: "kira_gu", text: "名前は確か……ぱし…" },
+          { expr: "gusun", text: "すいません。忘れました。" }
+        ]
+      },
+      {
+        id: "recent",
+        label: "最近のこと",
+        love: 2,
+        lines: [
+          { expr: "kira", text: "あぁ！そうそう！！" },
+          { expr: "normal", text: "最近、妙なグループがよくここを通るんです。" },
+          { expr: "muu", text: "たまにそこのオレンジ髪の少年が話しかけてくるんですけど、\nそれがうるさくてうるさくて。" },
+          { expr: "umm", text: "確か通称……\"なないろ7人組\"。" },
+          { expr: "kira_gu", text: "この前なんて宣伝してきたんですよ？\nどーやら\"ゆーちゅーぶ\"っていうソフトで活動してるらしくって。" },
+          { expr: "gusun", text: "……いや、やめやめ。他のこと話しましょう。" }
+        ]
+      },
+      {
+        id: "intro",
+        label: "自己紹介してほしい",
+        love: 2,
+        lines: [
+          { expr: "uhok", text: "えっ。ボクの…？" },
+          { expr: "umm", text: "うーん……あー…そだなー…" },
+          { expr: "normal", text: "客と店員の関係でいたいので名前は教えないですけど…" },
+          { expr: "ehehe", text: "とにかく……ロックが好きです。\nあとチョコパフェとか…かな。" },
+          { expr: "gusun", text: "個性なくてすみません…" }
+        ]
+      },
+      {
+        id: "shop",
+        label: "店の名前『回転木馬』のこと",
+        love: 1,
+        lines: [
+          { expr: "koredayo", text: "レコードもCDも、ぐるぐる回って次の持ち主へ渡っていくから\n『回転木馬』なんです。" },
+          { expr: "ehehe", text: "……ちょっとカッコつけすぎですかね？" }
+        ]
+      },
+      {
+        id: "lunch",
+        label: "お昼ごはん・休憩のこと",
+        love: 1,
+        lines: [
+          { expr: "umm", text: "昼ごはん？\nさっき棚の裏で冷めたパンをかじりました。" },
+          { expr: "muu", text: "生活感とか言わないでください。" }
+        ]
+      },
+      {
+        id: "record",
+        label: "最近ずっと聴いてる盤",
+        love: 2,
+        lines: [
+          { expr: "point", text: "最近は閉店後に、ちょっと古めのガレージロックばかり回してます。" },
+          { expr: "uresi", text: "音が荒いのに、不思議と落ち着くんですよね。" }
+        ]
+      },
+      {
+        id: "dusk",
+        label: "夕暮れと閉店後のこと",
+        love: 1,
+        lines: [
+          { expr: "muu", text: "18時過ぎるとベルの音だけ響くんですよね。" },
+          { expr: "gusun", text: "……前オーナーが残した鍵、まだ重いままです。" }
+        ]
+      },
+      {
+        id: "michelle",
+        label: "好きなバンドの話",
+        love: 2,
+        lines: [
+          { expr: "kira", text: "ミッシェルの話、しちゃっていいんですか……？" },
+          { expr: "happy", text: "ギターの音もスーツの雰囲気も全部好きで、\n語ると閉店時間過ぎちゃいますよ。" }
+        ]
+      },
+      {
+        id: "holiday",
+        label: "休日のすごし方",
+        love: 1,
+        lines: [
+          { expr: "umm", text: "休みの日ですか？\n結局、他のレコード屋をまわってることが多いですね。" },
+          { expr: "ehehe", text: "……あと、帰りに甘いものをちょっとだけ。" }
+        ]
+      },
+      {
+        id: "weather",
+        label: "天気のこと",
+        love: 1,
+        lines: [
+          { expr: "normal", text: "雨の日は湿気で紙ジャケットが心配になるんですよね。" },
+          { expr: "uresi", text: "でも、雨音の中で聴く古い盤って悪くないです。" }
+        ]
+      }
     ];
     const state = {
       love: 0, step: 0, money: INITIAL_MONEY, savings: 0, quizCount: 0, ended: false,
       reopenReady: false, reopenTimer: null, authorMode: false, idleSec: 0,
       idleFired: { s60: false, s180: false, s600: false }, typingTimer: null,
-      isTyping: false, fullText: "", queue: [], speaker: "店主", tapCount: 0, activeImgKey: "A"
+      isTyping: false, fullText: "", queue: [], speaker: "店主", tapCount: 0,
+      activeImgKey: "A", heardTopics: new Set()
     };
     const el = {
       imgA: document.getElementById("spriteA"), imgB: document.getElementById("spriteB"),
@@ -697,25 +805,33 @@
         el.cdGrid.appendChild(button);
       });
     }
-    TALK_TOPICS.forEach(topic => {
-      const button = document.createElement("button");
-      button.className = "talk-choice";
-      button.textContent = topic.label;
-      button.addEventListener("click", () => {
-        if (state.ended) return;
-        showPanel(null);
-        saySeq(topic.lines);
-        advanceTime(topic.love);
+    function renderTalkGrid() {
+      el.talkGrid.innerHTML = "";
+      TALK_TOPICS.forEach(topic => {
+        if (topic.unlockBy && !state.heardTopics.has(topic.unlockBy)) return;
+        const button = document.createElement("button");
+        button.className = "talk-choice";
+        button.textContent = topic.label;
+        button.addEventListener("click", () => {
+          if (state.ended) return;
+          state.heardTopics.add(topic.id);
+          renderTalkGrid();
+          showPanel(null);
+          saySeq(topic.lines);
+          advanceTime(topic.love);
+        });
+        el.talkGrid.appendChild(button);
       });
-      el.talkGrid.appendChild(button);
-    });
+    }
+    renderTalkGrid();
     function resetGame() {
       clearTimeout(state.reopenTimer);
       state.love = 0; state.step = 0; state.money = INITIAL_MONEY; state.quizCount = 0;
       state.ended = false; state.reopenReady = false; state.idleSec = 0;
       state.idleFired = { s60: false, s180: false, s600: false };
+      state.heardTopics.clear();
       CDS.forEach(cd => { cd.sold = false; });
-      renderCdShelf(); showPanel(null);
+      renderCdShelf(); renderTalkGrid(); showPanel(null);
       allCmdBtns().forEach(button => { button.disabled = false; });
       document.querySelector("#btnClose .title").textContent = "閉店まで待つ";
       updateHud();
