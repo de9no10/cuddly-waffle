@@ -151,13 +151,12 @@
     }
     .speaker-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 0.85rem; color: var(--accent); }
     .dialogue-text {
-      min-height: 3.4em;
-      line-height: 1.75;
-      font-size: 1rem;
-      cursor: pointer;
-      white-space: pre-line;
-      word-break: break-word;
+      position: relative; min-height: 3.4em; line-height: 1.75; font-size: 1rem;
+      cursor: pointer; white-space: pre-line; word-break: break-word; padding-right: 20px;
     }
+    .next-arrow { position: absolute; right: 2px; bottom: 2px; font-size: 0.8rem; color: var(--accent); animation: blinkArrow 0.9s ease-in-out infinite; display: none; }
+    .next-arrow.show { display: inline; }
+    @keyframes blinkArrow { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(2px); } }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; }
     button.cmd {
       background: var(--panel-2);
@@ -310,7 +309,7 @@
         <span id="speakerName">店主</span>
         <span id="modeHint">クリックでスキップ / 行動ごとに10分経過（19:00閉店）</span>
       </div>
-      <div class="dialogue-text" id="dialogueText"></div>
+      <div class="dialogue-text" id="dialogueText"><span id="dialogueSpan"></span><span class="next-arrow" id="nextArrow">▼</span></div>
 
       <div class="drawer" id="talkDrawer">
         <div style="font-size:0.85rem; color:var(--muted);">どの話題で話しますか？</div>
@@ -375,29 +374,30 @@
       { artist: "吉岡拓也", title: "『幸せです。』", price: 1500, note: "昼下がりに似合う一枚", love: 1, sold: false }
     ];
     const QUIZZES = [
-      { abbr: "TMGE", q: "TMGEはなんの略？", hint: "一番好きなのは…うーーん……スイミング・ラジオですかね。\nあ、いえ…すみません。代表曲は『世界の終わり』ですね。", answers: ["thee michelle gun elephant", "michelle gun elephant", "ミッシェル", "ミッシェルガンエレファント"], ok: "kira", reply: "おぉ！！さすがです！！ボクと好み合うかも。" },
-      { abbr: "BJC", q: "BJCはなんの略？", hint: "ごめんなさい、ボクそこまで詳しくなくて……。", answers: ["blankey jet city", "ブランキー", "ブランキージェットシティ"], ok: "kira_gu", reply: "えっ。スゴいですね！！！" },
-      { abbr: "TBH", q: "TBHはなんの略？", hint: "やっぱり『リンダリンダ』ですかね。", answers: ["the blue hearts", "blue hearts", "ブルーハーツ"], ok: "happy", reply: "さっすが！！どの曲も大好きです。" },
-      { abbr: "TB", q: "TBはなんの略？", hint: "ボク、お酒飲めないけど『Red Eye』好きです。\n……うっ。涙がこぼれそうです。抱きしめたい。", answers: ["the birthday", "birthday", "バースデイ", "バースデー"], ok: "uresi", reply: "へへ…ボクの好きなボーカルがいるバンドでサンドしちゃった。" }
+      { abbr: "TMGE", q: "TMGEはなんの略？", hint: [{ expr: "umm", text: "ヒント：\n一番好きなのは…うーーん……スイミング・ラジオですかね。" }, { expr: "kira_gu", text: "あ、いえ…すみません。\n代表曲は『世界の終わり』ですね。" }], answers: ["thee michelle gun elephant", "michelle gun elephant", "ミッシェル", "ミッシェルガンエレファント"], ok: "kira", reply: "おぉ！！さすがです！！ボクと好み合うかも。" },
+      { abbr: "BJC", q: "BJCはなんの略？", hint: [{ expr: "umm", text: "ヒント：\nごめんなさい、ボクそこまで詳しくなくて……。" }], answers: ["blankey jet city", "ブランキー", "ブランキージェットシティ"], ok: "kira_gu", reply: "えっ。スゴいですね！！！" },
+      { abbr: "TBH", q: "TBHはなんの略？", hint: [{ expr: "happy", text: "ヒント：\nやっぱり『リンダリンダ』ですかね。" }], answers: ["the blue hearts", "blue hearts", "ブルーハーツ"], ok: "happy", reply: "さっすが！！どの曲も大好きです。" },
+      { abbr: "TB", q: "TBはなんの略？", hint: [{ expr: "umm", text: "ヒント：\nボク、お酒飲めないけど『Red Eye』好きです。" }, { expr: "gusun", text: "……うっ。涙がこぼれそうです。抱きしめたい。" }], answers: ["the birthday", "birthday", "バースデイ", "バースデー"], ok: "uresi", reply: "へへ…ボクの好きなボーカルがいるバンドでサンドしちゃった。" }
     ];
     const TALK_TOPICS = [
-      { label: "店の名前『回転木馬』のこと", expr: "koredayo", text: "レコードもCDも、ぐるぐる回って次の持ち主へ渡っていくから『回転木馬』なんです。……ちょっとカッコつけすぎですかね？", love: 1 },
-      { label: "お昼ごはん・休憩のこと", expr: "umm", text: "昼ごはん？ さっき棚の裏で冷めたパンをかじりました。生活感とか言わないでください。", love: 1 },
-      { label: "角とメガネのこと", expr: "ehehe", text: "角の手入れは面倒ですけど、メガネがズレないのはちょっと便利です。……あ、勝手に触るのはダメですよ？", love: 1 },
-      { label: "最近ずっと聴いてる盤", expr: "point", text: "最近は閉店後に、ちょっと古めのガレージロックばかり回してます。音が荒いのに、不思議と落ち着くんですよね。", love: 2 },
-      { label: "夕暮れと閉店後のこと", expr: "muu", text: "18時過ぎるとベルの音だけ響くんですよね。……前オーナーが残した鍵、まだ重いままです。", love: 1 },
-      { label: "好きなバンドの話", expr: "kira", text: "ミッシェルの話、しちゃっていいんですか……？ ギターの音もスーツの雰囲気も全部好きで、語ると閉店時間過ぎちゃいますよ。", love: 2 }
+      { id: "shop", label: "店の名前『回転木馬』のこと", love: 1, lines: [{ expr: "koredayo", text: "レコードもCDも、ぐるぐる回って次の持ち主へ渡っていくから\n『回転木馬』なんです。" }, { expr: "ehehe", text: "……ちょっとカッコつけすぎですかね？" }] },
+      { id: "lunch", label: "お昼ごはん・休憩のこと", love: 1, lines: [{ expr: "umm", text: "昼ごはん？\nさっき棚の裏で冷めたパンをかじりました。" }, { expr: "muu", text: "生活感とか言わないでください。" }] },
+      { id: "horns", label: "角とメガネのこと", love: 1, lines: [{ expr: "normal", text: "角の手入れは面倒ですけど、メガネがズレないのはちょっと便利です。" }, { expr: "ehehe", text: "……あ、勝手に触るのはダメですよ？" }] },
+      { id: "record", label: "最近ずっと聴いてる盤", love: 2, lines: [{ expr: "point", text: "最近は閉店後に、ちょっと古めのガレージロックばかり回してます。" }, { expr: "uresi", text: "音が荒いのに、不思議と落ち着くんですよね。" }] },
+      { id: "dusk", label: "夕暮れと閉店後のこと", love: 1, lines: [{ expr: "muu", text: "18時過ぎるとベルの音だけ響くんですよね。" }, { expr: "gusun", text: "……前オーナーが残した鍵、まだ重いままです。" }] },
+      { id: "michelle", label: "好きなバンドの話", love: 2, lines: [{ expr: "kira", text: "ミッシェルの話、しちゃっていいんですか……？" }, { expr: "happy", text: "ギターの音もスーツの雰囲気も全部好きで、\n語ると閉店時間過ぎちゃいますよ。" }] }
     ];
     const state = {
       love: 0, step: 0, money: INITIAL_MONEY, savings: 0, quizCount: 0, ended: false,
       reopenReady: false, reopenTimer: null, authorMode: false, idleSec: 0,
       idleFired: { s60: false, s180: false, s600: false }, typingTimer: null,
-      fullText: "", tapCount: 0, activeImgKey: "A"
+      isTyping: false, fullText: "", queue: [], speaker: "店主", tapCount: 0, activeImgKey: "A"
     };
     const el = {
       imgA: document.getElementById("spriteA"), imgB: document.getElementById("spriteB"),
       fallback: document.getElementById("imgFallback"), spriteWrap: document.getElementById("spriteWrap"),
-      dialogue: document.getElementById("dialogueText"), speaker: document.getElementById("speakerName"),
+      dialogue: document.getElementById("dialogueText"), dialogueSpan: document.getElementById("dialogueSpan"),
+      nextArrow: document.getElementById("nextArrow"), speaker: document.getElementById("speakerName"),
       timePill: document.getElementById("timePill"), lovePill: document.getElementById("lovePill"),
       moneyPill: document.getElementById("moneyPill"), savePill: document.getElementById("savePill"),
       talkDrawer: document.getElementById("talkDrawer"), talkGrid: document.getElementById("talkGrid"),
@@ -454,22 +454,50 @@
     [el.imgA, el.imgB].forEach(img => img.addEventListener("error", () => {
       if (img.classList.contains("active")) { img.classList.remove("active"); el.fallback.style.display = "block"; }
     }));
-    function say(expr, text, speaker = "店主", shouldHop = true) {
+    function showLine(expr, text, speaker = "店主", shouldHop = true) {
       clearTimeout(state.typingTimer);
       state.fullText = text;
+      state.isTyping = true;
+      el.nextArrow.classList.remove("show");
       el.speaker.textContent = speaker;
       setSprite(expr, shouldHop);
-      el.dialogue.textContent = "";
+      el.dialogueSpan.textContent = "";
       let i = 0;
       const tick = () => {
-        if (i >= text.length) return;
+        if (i >= text.length) {
+          state.isTyping = false;
+          if (state.queue.length > 0) el.nextArrow.classList.add("show");
+          return;
+        }
         const ch = text[i++];
-        el.dialogue.textContent += ch;
+        el.dialogueSpan.textContent += ch;
         state.typingTimer = setTimeout(tick, /[。、…！？]/.test(ch) ? 140 : 34);
       };
       tick();
     }
-    el.dialogue.addEventListener("click", () => { clearTimeout(state.typingTimer); el.dialogue.textContent = state.fullText; });
+    function say(expr, text, speaker = "店主", shouldHop = true) {
+      state.queue = [];
+      state.speaker = speaker;
+      showLine(expr, text, speaker, shouldHop);
+    }
+    function saySeq(lines, speaker = "店主") {
+      if (!lines || lines.length === 0) return;
+      state.speaker = speaker;
+      const [first, ...rest] = lines;
+      state.queue = rest;
+      showLine(first.expr, first.text, speaker, first.hop !== false);
+    }
+    el.dialogue.addEventListener("click", () => {
+      if (state.isTyping) {
+        clearTimeout(state.typingTimer);
+        el.dialogueSpan.textContent = state.fullText;
+        state.isTyping = false;
+        if (state.queue.length > 0) el.nextArrow.classList.add("show");
+      } else if (state.queue.length > 0) {
+        const next = state.queue.shift();
+        showLine(next.expr, next.text, state.speaker, next.hop !== false);
+      }
+    });
     function advanceTime(deltaLove = 0) {
       state.love += deltaLove;
       state.step += 1;
@@ -504,7 +532,7 @@
       button.addEventListener("click", () => {
         if (state.ended) return;
         closeAllDrawers();
-        say(topic.expr, topic.text);
+        saySeq(topic.lines);
         advanceTime(topic.love);
       });
       el.talkGrid.appendChild(button);
@@ -570,7 +598,7 @@
     });
     document.getElementById("quizHint").addEventListener("click", () => {
       if (state.ended || state.quizCount >= QUIZZES.length) return;
-      say("umm", `ヒント：\n${QUIZZES[state.quizCount].hint}`);
+      saySeq(QUIZZES[state.quizCount].hint);
     });
     function extractInitials(text) {
       return text.replace(/[^a-zA-Z0-9\s]/g, " ").trim().split(/\s+/).filter(Boolean).map(word => word[0].toLowerCase()).join("");
