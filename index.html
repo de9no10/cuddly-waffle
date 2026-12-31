@@ -8,11 +8,10 @@
     :root {
       --bg: #17151c;
       --panel: rgba(35, 32, 43, 0.82);
-      --panel-2: rgba(52, 46, 68, 0.9);
+      --panel-2: rgba(52, 46, 68, 0.88);
       --ink: #f6f2fc;
       --muted: #c4bdd6;
       --accent: #d4c3f5;
-      --badge: #8c527a;
       --border: rgba(255, 255, 255, 0.22);
       --ud-font: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "UD デジタル 教科書体 NK-R", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
     }
@@ -73,12 +72,12 @@
     .main-grid {
       position: relative;
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: 1.12fr 1fr;
       gap: 14px;
       border: 1px solid var(--border);
       border-radius: 22px;
       overflow: hidden;
-      min-height: 520px;
+      min-height: 540px;
       background: #1b1524;
     }
     .bg-layer {
@@ -105,7 +104,7 @@
       position: relative;
       flex: 1 1 auto;
       width: 100%;
-      min-height: 280px;
+      min-height: 290px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -147,15 +146,15 @@
     .vn-dialogue {
       position: relative;
       z-index: 3;
-      background: rgba(246, 243, 252, 0.9);
+      background: rgba(246, 243, 252, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       color: #1c1726;
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.88);
       border-radius: 18px;
-      padding: 20px 20px 18px;
+      padding: 22px 20px 18px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
-      min-height: 148px;
+      min-height: 158px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -175,7 +174,7 @@
     }
     .dialogue-text {
       position: relative;
-      padding: 6px 34px 8px 2px;
+      padding: 4px 34px 8px 2px;
       font-size: 1.08rem;
       line-height: 1.85;
       white-space: pre-line;
@@ -183,10 +182,6 @@
       cursor: pointer;
       min-height: 4.4em;
     }
-    .dialogue-text.hidden { display: none; }
-    .talk-prompt-box { display: none; flex-direction: column; gap: 8px; padding-top: 4px; }
-    .talk-prompt-box.open { display: flex; }
-    .talk-prompt-title { font-size: 0.94rem; font-weight: bold; color: #5b3b82; }
     .next-arrow { position: absolute; right: 6px; bottom: 4px; font-size: 1.25rem; color: #6d4c9c; display: none; animation: blinkArrow 0.9s ease-in-out infinite; }
     .next-arrow.show { display: inline; }
     @keyframes blinkArrow { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(3px); } }
@@ -197,10 +192,10 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 12px;
       min-height: 0;
     }
     .menu-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .menu-cards.hidden { display: none; }
     .menu-card {
       font-family: var(--ud-font);
       position: relative;
@@ -234,47 +229,75 @@
     .menu-card .sub { font-size: 0.76rem; color: #564b6b; }
     .menu-card.wide { grid-column: 1 / -1; min-height: 86px; flex-direction: row; align-items: center; }
 
-    .drawer {
-      background: var(--panel-2);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 12px;
+    .choice-panel {
       display: none;
       flex-direction: column;
-      gap: 8px;
-      max-height: 260px;
+      gap: 12px;
+      background: rgba(246, 243, 252, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #1f182d;
+      border: 3px solid rgba(255, 255, 255, 0.94);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+      max-height: 100%;
       overflow-y: auto;
     }
-    .drawer.open { display: flex; }
-    .cd-grid, .talk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
-    .cd-card, .talk-card {
-      font-family: var(--ud-font);
-      background: rgba(255, 255, 255, 0.92);
-      color: #1f182d;
-      border: 1px solid rgba(255,255,255,0.8);
-      border-radius: 12px;
-      padding: 9px 10px;
-      text-align: left;
-      cursor: pointer;
-      font-size: 0.84rem;
+    .choice-panel.open { display: flex; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(60, 45, 90, 0.18);
     }
-    .cd-card:disabled { opacity: 0.48; cursor: not-allowed; }
-    .cd-card small { color: #5b526e; display: block; }
-    .sold-tag { display: inline-block; margin-top: 4px; font-size: 0.7rem; padding: 1px 6px; border-radius: 6px; background: #6d4c9c; color: #fff; }
+    .panel-title { font-size: 1.02rem; font-weight: bold; color: #4b3170; }
+    .back-btn {
+      font-family: var(--ud-font);
+      background: #2b223b;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .talk-grid, .cd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .talk-choice, .cd-choice {
+      font-family: var(--ud-font);
+      background: #fff;
+      color: #1f182d;
+      border: 2px solid #d4c8eb;
+      border-radius: 14px;
+      padding: 12px 13px;
+      text-align: left;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .talk-choice:hover:not(:disabled), .cd-choice:hover:not(:disabled) { transform: translateY(-2px); border-color: #6d4c9c; }
+    .talk-choice:disabled, .cd-choice:disabled { opacity: 0.48; cursor: not-allowed; }
+    .cd-choice small { color: #5f5575; display: block; margin-top: 3px; }
+    .sold-tag { display: inline-block; margin-top: 6px; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: #6d4c9c; color: #fff; }
     .quiz-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .quiz-row input {
       font-family: var(--ud-font);
-      flex: 1 1 160px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #14111c;
-      color: var(--ink);
+      flex: 1 1 180px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid #c5b8df;
+      background: #fff;
+      color: #1f182d;
       font-size: 0.95rem;
     }
-    button.cmd { font-family: var(--ud-font); background: var(--panel-2); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; cursor: pointer; }
+    button.cmd { font-family: var(--ud-font); background: #2b223b; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; cursor: pointer; }
 
     .author-float {
       position: fixed;
@@ -402,48 +425,60 @@
           <span id="dialogueSpan"></span>
           <span class="next-arrow" id="nextArrow">▼</span>
         </div>
-        <div class="talk-prompt-box" id="talkPromptBox">
-          <div class="talk-prompt-title">何を話しますか？</div>
-          <div class="talk-grid" id="talkGrid"></div>
-        </div>
       </div>
     </section>
 
     <aside class="menu-zone">
-      <div class="menu-cards">
-        <button class="menu-card js-talk">
+      <div class="menu-cards" id="homeCards">
+        <button class="menu-card" id="openTalk">
           <span class="tag">TALK</span>
           <div class="title">雑談する</div>
           <div class="sub">話題を選んでおしゃべり</div>
         </button>
-        <button class="menu-card js-cd">
+        <button class="menu-card" id="openCd">
           <span class="tag">SHELF</span>
           <div class="title">CD棚を見る</div>
           <div class="sub">全6枚の盤をチェック</div>
         </button>
-        <button class="menu-card js-quiz">
+        <button class="menu-card" id="openQuiz">
           <span class="tag">QUIZ</span>
           <div class="title">略称クイズ</div>
           <div class="sub">バンド名を当てよう</div>
         </button>
-        <button class="menu-card js-tease">
+        <button class="menu-card" id="btnTease">
           <span class="tag">TEASE</span>
           <div class="title">ちょっとからかう</div>
           <div class="sub">反応をうかがう</div>
         </button>
-        <button class="menu-card wide js-close">
+        <button class="menu-card wide" id="btnClose">
           <span class="tag">19:00</span>
           <div class="title">閉店まで待つ</div>
           <div class="sub">余りから20%貯金して精算</div>
         </button>
       </div>
 
-      <div class="drawer" id="cdDrawer">
+      <div class="choice-panel" id="talkPanel">
+        <div class="panel-head">
+          <span class="panel-title">何を話しますか？</span>
+          <button class="back-btn js-back">戻る</button>
+        </div>
+        <div class="talk-grid" id="talkGrid"></div>
+      </div>
+
+      <div class="choice-panel" id="cdPanel">
+        <div class="panel-head">
+          <span class="panel-title">CD棚（購入すると10分経過）</span>
+          <button class="back-btn js-back">戻る</button>
+        </div>
         <div class="cd-grid" id="cdGrid"></div>
       </div>
 
-      <div class="drawer" id="quizDrawer">
-        <div id="quizPrompt" style="font-size:0.92rem;"></div>
+      <div class="choice-panel" id="quizPanel">
+        <div class="panel-head">
+          <span class="panel-title">略称クイズ</span>
+          <button class="back-btn js-back">戻る</button>
+        </div>
+        <div id="quizPrompt" style="font-size:0.96rem; font-weight:bold;"></div>
         <div class="quiz-row">
           <input id="quizInput" placeholder="略称ではなくバンド名を入力…" />
           <button class="cmd" id="quizSubmit">答える</button>
@@ -520,20 +555,16 @@
       nextArrow: document.getElementById("nextArrow"), speaker: document.getElementById("speakerName"),
       timePill: document.getElementById("timePill"), lovePill: document.getElementById("lovePill"),
       moneyPill: document.getElementById("moneyPill"), savePill: document.getElementById("savePill"),
-      talkPromptBox: document.getElementById("talkPromptBox"), talkGrid: document.getElementById("talkGrid"),
-      cdDrawer: document.getElementById("cdDrawer"), cdGrid: document.getElementById("cdGrid"),
-      quizDrawer: document.getElementById("quizDrawer"), quizPrompt: document.getElementById("quizPrompt"),
-      quizInput: document.getElementById("quizInput"),
+      homeCards: document.getElementById("homeCards"), talkPanel: document.getElementById("talkPanel"),
+      cdPanel: document.getElementById("cdPanel"), quizPanel: document.getElementById("quizPanel"),
+      talkGrid: document.getElementById("talkGrid"), cdGrid: document.getElementById("cdGrid"),
+      quizPrompt: document.getElementById("quizPrompt"), quizInput: document.getElementById("quizInput"),
+      openQuiz: document.getElementById("openQuiz"),
       authorTools: document.getElementById("authorTools"), authorGrid: document.getElementById("authorGrid"),
       secretModal: document.getElementById("secretModal"),
       secretInput: document.getElementById("secretInput")
     };
-    const talkBtns = () => document.querySelectorAll(".js-talk");
-    const cdBtns = () => document.querySelectorAll(".js-cd");
-    const quizBtns = () => document.querySelectorAll(".js-quiz");
-    const teaseBtns = () => document.querySelectorAll(".js-tease");
-    const closeBtns = () => document.querySelectorAll(".js-close");
-    const allCmdBtns = () => document.querySelectorAll(".menu-card, #quizDrawer button");
+    const allCmdBtns = () => document.querySelectorAll(".menu-card, #quizPanel button");
     const formatYen = amount => `¥${amount.toLocaleString("ja-JP")}`;
     function formatTime() {
       if (state.step >= MAX_STEPS) return "閉店（19:00）";
@@ -545,16 +576,17 @@
       el.lovePill.textContent = `好感度: ${state.love}`;
       el.moneyPill.textContent = `所持金: ${formatYen(state.money)}`;
       el.savePill.textContent = `貯金: ${formatYen(state.savings)}`;
-      quizBtns().forEach(button => {
-        button.disabled = state.ended || state.quizCount >= QUIZZES.length;
-      });
+      el.openQuiz.disabled = state.ended || state.quizCount >= QUIZZES.length;
     }
-    function closeAllDrawers() {
-      el.talkPromptBox.classList.remove("open");
-      el.dialogue.classList.remove("hidden");
-      el.cdDrawer.classList.remove("open");
-      el.quizDrawer.classList.remove("open");
+    function showPanel(panelId) {
+      el.homeCards.classList.toggle("hidden", Boolean(panelId));
+      el.talkPanel.classList.toggle("open", panelId === "talkPanel");
+      el.cdPanel.classList.toggle("open", panelId === "cdPanel");
+      el.quizPanel.classList.toggle("open", panelId === "quizPanel");
     }
+    document.querySelectorAll(".js-back").forEach(button => {
+      button.addEventListener("click", () => showPanel(null));
+    });
     function clearDialogueCompletely() {
       clearTimeout(state.typingTimer);
       state.typingTimer = null;
@@ -595,8 +627,6 @@
     }));
     function showLine(expr, text, speaker = "店主", shouldHop = true) {
       clearTimeout(state.typingTimer);
-      el.talkPromptBox.classList.remove("open");
-      el.dialogue.classList.remove("hidden");
       state.fullText = text;
       state.isTyping = true;
       el.nextArrow.classList.remove("show");
@@ -651,7 +681,7 @@
       el.cdGrid.innerHTML = "";
       CDS.forEach(cd => {
         const button = document.createElement("button");
-        button.className = "cd-card";
+        button.className = "cd-choice";
         button.disabled = cd.sold || state.money < cd.price;
         button.innerHTML = `<strong>${cd.artist}</strong><div>${cd.title}（${formatYen(cd.price)}）</div><small>${cd.note}</small>${cd.sold ? '<span class="sold-tag">SOLD OUT</span>' : ""}`;
         button.addEventListener("click", () => {
@@ -659,7 +689,7 @@
           cd.sold = true;
           state.money -= cd.price;
           renderCdShelf();
-          closeAllDrawers();
+          showPanel(null);
           const bonus = cd.artist === "THE BROKEN" ? 1 : 0;
           say("point", `${cd.title} をお買い上げですね！ これで売り切れです。……センス、ちょっとわかってきました。`);
           advanceTime(cd.love + bonus);
@@ -669,11 +699,11 @@
     }
     TALK_TOPICS.forEach(topic => {
       const button = document.createElement("button");
-      button.className = "talk-card cd-card";
+      button.className = "talk-choice";
       button.textContent = topic.label;
       button.addEventListener("click", () => {
         if (state.ended) return;
-        closeAllDrawers();
+        showPanel(null);
         saySeq(topic.lines);
         advanceTime(topic.love);
       });
@@ -685,9 +715,9 @@
       state.ended = false; state.reopenReady = false; state.idleSec = 0;
       state.idleFired = { s60: false, s180: false, s600: false };
       CDS.forEach(cd => { cd.sold = false; });
-      renderCdShelf(); closeAllDrawers();
+      renderCdShelf(); showPanel(null);
       allCmdBtns().forEach(button => { button.disabled = false; });
-      closeBtns().forEach(button => { button.querySelector(".title").textContent = "閉店まで待つ"; });
+      document.querySelector("#btnClose .title").textContent = "閉店まで待つ";
       updateHud();
       say("normal", "……あ、いらっしゃい。また来てくれたんですね。");
     }
@@ -699,7 +729,7 @@
       state.money -= savedNow;
       updateHud();
       allCmdBtns().forEach(button => { button.disabled = true; });
-      closeAllDrawers();
+      showPanel(null);
       const note = savedNow > 0 ? `（余りから ${formatYen(savedNow)} 貯金しました）` : "";
       if (state.love >= 6) say("uresi", `19時過ぎちゃいましたね。……お茶、淹れていきましょうか。常連さん限定です。${note}`);
       else if (state.love < 0) say("dislike", `……今日はもう閉めますね。また気が向いたら、今度は普通に話しかけてください。${note}`);
@@ -707,47 +737,27 @@
       clearTimeout(state.reopenTimer);
       state.reopenTimer = setTimeout(() => {
         state.reopenReady = true;
-        closeBtns().forEach(button => {
-          button.disabled = false;
-          button.querySelector(".title").textContent = "もう一度開店する";
-        });
+        const closeButton = document.getElementById("btnClose");
+        closeButton.disabled = false;
+        closeButton.querySelector(".title").textContent = "もう一度開店する";
       }, 5000);
     }
     renderCdShelf();
-    talkBtns().forEach(button => {
-      button.addEventListener("click", () => {
-        if (state.ended) return;
-        const isOpen = el.talkPromptBox.classList.contains("open");
-        closeAllDrawers();
-        if (!isOpen) {
-          clearDialogueCompletely();
-          el.dialogue.classList.add("hidden");
-          el.talkPromptBox.classList.add("open");
-        }
-      });
+    document.getElementById("openTalk").addEventListener("click", () => {
+      if (!state.ended) showPanel("talkPanel");
     });
-    cdBtns().forEach(button => {
-      button.addEventListener("click", () => {
-        if (state.ended) return;
-        renderCdShelf();
-        const wasOpen = el.cdDrawer.classList.contains("open");
-        closeAllDrawers();
-        if (!wasOpen) el.cdDrawer.classList.add("open");
-      });
+    document.getElementById("openCd").addEventListener("click", () => {
+      if (state.ended) return;
+      renderCdShelf();
+      showPanel("cdPanel");
     });
-    quizBtns().forEach(button => {
-      button.addEventListener("click", () => {
-        if (state.ended || state.quizCount >= QUIZZES.length) return;
-        const wasOpen = el.quizDrawer.classList.contains("open");
-        closeAllDrawers();
-        if (!wasOpen) {
-          const quiz = QUIZZES[state.quizCount];
-          el.quizPrompt.textContent = `Q${state.quizCount + 1} / ${QUIZZES.length}：${quiz.q}`;
-          el.quizInput.value = "";
-          el.quizDrawer.classList.add("open");
-          setSprite("normal", true);
-        }
-      });
+    document.getElementById("openQuiz").addEventListener("click", () => {
+      if (state.ended || state.quizCount >= QUIZZES.length) return;
+      const quiz = QUIZZES[state.quizCount];
+      el.quizPrompt.textContent = `Q${state.quizCount + 1} / ${QUIZZES.length}：${quiz.q}`;
+      el.quizInput.value = "";
+      showPanel("quizPanel");
+      setSprite("normal", true);
     });
     document.getElementById("quizHint").addEventListener("click", () => {
       if (state.ended || state.quizCount >= QUIZZES.length) return;
@@ -766,27 +776,23 @@
       const hit = !abbrOnly && quiz.answers.some(answer => raw.includes(answer));
       const sameInitials = !abbrOnly && !hit && extractInitials(raw) === quiz.abbr.toLowerCase();
       state.quizCount += 1;
-      closeAllDrawers();
+      showPanel(null);
       if (barrett) { say("kira", "え……THE BARRETT知ってるんですか…？"); advanceTime(5); }
       else if (abbrOnly) { say("muu", "略称をそのまま返されてもクイズにならないですよ……！ ちゃんと名前で答えてください。"); advanceTime(1); }
       else if (hit) { say(quiz.ok, quiz.reply); advanceTime(2); }
       else if (sameInitials) { say("uhok", "確かに同じだ！でもボクが思ってるのとは違いますね。"); advanceTime(1); }
       else { say("uhok", "不正解です。……うーん、次はもうちょっと近づけてみてください。"); advanceTime(1); }
     });
-    teaseBtns().forEach(button => {
-      button.addEventListener("click", () => {
-        if (state.ended) return;
-        closeAllDrawers();
-        if (state.love >= 4) { say("ehehe", "……もう、そういう言い方できるのズルいですよ。"); advanceTime(2); }
-        else if (state.love < 0) { say("dislike", "……そういうの、あんまり好きじゃないです。"); advanceTime(-2); }
-        else { say("gusun", "……はいはい、冗談はほどほどに。……ちょっとだけ冷たくしますよ？"); advanceTime(-2); }
-      });
+    document.getElementById("btnTease").addEventListener("click", () => {
+      if (state.ended) return;
+      showPanel(null);
+      if (state.love >= 4) { say("ehehe", "……もう、そういう言い方できるのズルいですよ。"); advanceTime(2); }
+      else if (state.love < 0) { say("dislike", "……そういうの、あんまり好きじゃないです。"); advanceTime(-2); }
+      else { say("gusun", "……はいはい、冗談はほどほどに。……ちょっとだけ冷たくしますよ？"); advanceTime(-2); }
     });
-    closeBtns().forEach(button => {
-      button.addEventListener("click", () => {
-        if (!state.ended) finishGame();
-        else if (state.reopenReady) resetGame();
-      });
+    document.getElementById("btnClose").addEventListener("click", () => {
+      if (!state.ended) finishGame();
+      else if (state.reopenReady) resetGame();
     });
     el.spriteWrap.addEventListener("click", () => {
       if (state.ended) return;
