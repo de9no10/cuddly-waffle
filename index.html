@@ -113,7 +113,7 @@
     .sprite-layer {
       position: absolute;
       bottom: 8px;
-      height: 96%;
+      height: 90%;
       width: auto;
       max-width: 98%;
       object-fit: contain;
@@ -139,17 +139,18 @@
       margin-bottom: 190px;
     }
 
+    /* 半透明ダーク＋ぼかしのダイアログ */
     .vn-dialogue {
       position: absolute;
       left: 16px;
       right: 16px;
       bottom: 16px;
       z-index: 3;
-      background: rgba(246, 243, 252, 0.92);
+      background: rgba(35, 32, 43, 0.72);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      color: #1c1726;
-      border: 2px solid rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 18px;
       padding: 22px 20px 16px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
@@ -182,7 +183,7 @@
       min-height: 4.2em;
       overflow-y: auto;
     }
-    .next-arrow { position: absolute; right: 6px; bottom: 4px; font-size: 1.25rem; color: #6d4c9c; display: none; animation: blinkArrow 0.9s ease-in-out infinite; }
+    .next-arrow { position: absolute; right: 6px; bottom: 4px; font-size: 1.25rem; color: var(--accent); display: none; animation: blinkArrow 0.9s ease-in-out infinite; }
     .next-arrow.show { display: inline; }
     @keyframes blinkArrow { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(3px); } }
     .menu-zone {
@@ -768,16 +769,22 @@
       state.queue = rest;
       showLine(first.expr, first.text, speaker, first.hop !== false);
     }
-    el.dialogue.addEventListener("click", () => {
+    function advanceDialogue() {
       if (state.isTyping) {
         clearTimeout(state.typingTimer);
         el.dialogueSpan.textContent = state.fullText;
         state.isTyping = false;
         if (state.queue.length > 0) el.nextArrow.classList.add("show");
+        return true;
       } else if (state.queue.length > 0) {
         const next = state.queue.shift();
         showLine(next.expr, next.text, state.speaker, next.hop !== false);
+        return true;
       }
+      return false;
+    }
+    el.dialogue.addEventListener("click", () => {
+      advanceDialogue();
     });
     function advanceTime(deltaLove = 0) {
       state.love += deltaLove;
@@ -914,6 +921,8 @@
     el.spriteWrap.addEventListener("click", () => {
       if (state.ended) return;
       state.idleSec = 0;
+      // 会話中（文字送り中／次のセリフあり）なら中断せず次へ進める
+      if (advanceDialogue()) return;
       say("umm", "……ん？ どうかしましたか。");
     });
     setInterval(() => {
