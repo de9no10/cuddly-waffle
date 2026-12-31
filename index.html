@@ -76,14 +76,14 @@
       background: linear-gradient(180deg, #3a2d44 0%, #231b2d 55%, #17131d 100%);
       border: 1px solid var(--border);
       border-radius: 18px;
-      height: 440px;
+      height: 455px;
       width: 100%;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
       align-items: center;
-      padding-top: 8px;
+      padding-top: 0;
       padding-bottom: 0;
     }
     .bg-layer {
@@ -111,11 +111,11 @@
     }
     .sprite-layer {
       position: absolute;
-      top: 0;
-      height: 640px;
+      top: -16px;
+      height: 560px;
       width: auto;
       max-width: none;
-      transform: scale(1.24);
+      transform: scale(1.12);
       transform-origin: top center;
       object-fit: cover;
       object-position: top center;
@@ -128,9 +128,9 @@
     .sprite-layer.active { opacity: 1; pointer-events: auto; }
     .hop { animation: hopAnim 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes hopAnim {
-      0% { transform: scale(1.24) translateY(0); }
-      45% { transform: scale(1.24) translateY(-12px); }
-      100% { transform: scale(1.24) translateY(0); }
+      0% { transform: scale(1.12) translateY(0); }
+      45% { transform: scale(1.12) translateY(-12px); }
+      100% { transform: scale(1.12) translateY(0); }
     }
     .img-fallback {
       display: none;
@@ -163,15 +163,15 @@
     .dialogue-text {
       position: relative; min-height: 5.4em; line-height: 1.9; font-size: 1.06rem;
       letter-spacing: 0.02em; cursor: pointer; white-space: pre-line;
-      word-break: break-word; padding-right: 24px;
+      word-break: break-word; padding-right: 40px; padding-bottom: 18px;
     }
     .dialogue-text.hidden { display: none; }
     .talk-prompt-box { display: none; flex-direction: column; gap: 10px; min-height: 5.4em; justify-content: center; }
     .talk-prompt-box.open { display: flex; }
     .talk-prompt-title { font-size: 0.96rem; color: var(--accent); }
-    .next-arrow { position: absolute; right: 2px; bottom: 2px; font-size: 0.85rem; color: var(--accent); animation: blinkArrow 0.9s ease-in-out infinite; display: none; }
+    .next-arrow { position: absolute; right: 16px; bottom: 10px; font-size: 1.25rem; line-height: 1; color: var(--accent); animation: blinkArrow 0.9s ease-in-out infinite; display: none; }
     .next-arrow.show { display: inline; }
-    @keyframes blinkArrow { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(2px); } }
+    @keyframes blinkArrow { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.35; transform: translateY(3px); } }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; }
     button.cmd {
       font-family: var(--ud-font);
@@ -270,15 +270,16 @@
     .author-tools.active { display: flex; }
 
     @media (max-width: 600px) {
-      .stage { height: 350px; }
-      .sprite-layer { height: 520px; transform: scale(1.28); }
+      .stage { height: 375px; }
+      .sprite-layer { top: -12px; height: 470px; transform: scale(1.16); }
       @keyframes hopAnim {
-        0% { transform: scale(1.28) translateY(0); }
-        45% { transform: scale(1.28) translateY(-10px); }
-        100% { transform: scale(1.28) translateY(0); }
+        0% { transform: scale(1.16) translateY(0); }
+        45% { transform: scale(1.16) translateY(-10px); }
+        100% { transform: scale(1.16) translateY(0); }
       }
       .dialogue-box { padding: 16px 14px; }
-      .dialogue-text { font-size: 1rem; min-height: 5.8em; }
+      .dialogue-text { font-size: 1rem; min-height: 5.8em; padding-right: 34px; padding-bottom: 22px; }
+      .next-arrow { right: 12px; bottom: 8px; font-size: 1.15rem; }
     }
   </style>
 </head>
