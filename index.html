@@ -1269,7 +1269,8 @@
       tapCount: 0, activeImgKey: "A", heardTopics: new Set(),
       orangeNotified: false, homecomingNotified: false,
       audioCtx: null, soundEnabled: true, soundTick: 0,
-      isPetting: false, petLastX: 0, petDist: 0, petCooldown: false
+      isPetting: false, petLastX: 0, petDist: 0, petCooldown: false,
+      love200Notified: false
     };
 
     const el = {
@@ -1439,6 +1440,7 @@
           love: state.love,
           savings: state.savings,
           isBruised: state.isBruised,
+          love200Notified: state.love200Notified,
           soundEnabled: state.soundEnabled,
           heardTopics: Array.from(state.heardTopics),
           orangeNotified: state.orangeNotified,
@@ -1457,6 +1459,7 @@
         if (typeof d.love === "number") state.love = d.love;
         if (typeof d.savings === "number") state.savings = d.savings;
         if (typeof d.isBruised === "boolean") state.isBruised = d.isBruised;
+        if (typeof d.love200Notified === "boolean") state.love200Notified = d.love200Notified;
         if (typeof d.soundEnabled === "boolean") state.soundEnabled = d.soundEnabled;
         if (Array.isArray(d.heardTopics)) state.heardTopics = new Set(d.heardTopics);
         if (typeof d.orangeNotified === "boolean") state.orangeNotified = d.orangeNotified;
@@ -1574,10 +1577,24 @@
       if (img.classList.contains("active")) { img.classList.remove("active"); el.fallback.style.display = "block"; }
     }));
 
+    function pickBruisedLine(normalLine, bruisedLine) {
+      return state.isBruised ? bruisedLine : normalLine;
+    }
+
     function getAfterTalkLine() {
-      if (state.love >= getHighLoveThreshold()) return { expr: "happy", text: "もっと沢山お話したいです！" };
-      if (state.love <= -20) return { expr: "umm", text: "大事な予定、忘れてないですか？" };
-      return { expr: "normal", text: "他には何かありますか？" };
+      if (state.love >= getHighLoveThreshold()) {
+        return state.isBruised
+          ? { expr: "gusun", text: "……優しくしてくれると、余計に泣きそうになります。" }
+          : { expr: "happy", text: "もっと沢山お話したいです！" };
+      }
+      if (state.love <= -20) {
+        return state.isBruised
+          ? { expr: "scared_cry", text: "……近づかないでください……。" }
+          : { expr: "umm", text: "大事な予定、忘れてないですか？" };
+      }
+      return state.isBruised
+        ? { expr: "soodana", text: "……次は、痛くしないでくださいね。" }
+        : { expr: "normal", text: "他には何かありますか？" };
     }
 
     function updateEndArrow() {
@@ -1714,14 +1731,35 @@
       if (petTriggeredThisGesture) { petTriggeredThisGesture = false; return; }
       initAudio(); state.idleSec = 0;
       if (advanceDialogue()) return;
-      say("umm", "……ん？ どうかしましたか。");
+      const tapLine = pickBruisedLine(
+        { expr: "umm", text: "……ん？ どうかしましたか。" },
+        { expr: "scared_gu", text: "……っ、また何かするんですか……？\\nいや、なんでも……ないです。" }
+      );
+      say(tapLine.expr, tapLine.text);
     });
 
     function advanceTime(deltaLove = 0) {
+      const prevLove = state.love;
       state.love += deltaLove;
       state.step += 1;
       state.idleSec = 0;
       if (deltaLove !== 0) showLovePopup(deltaLove);
+
+      if (!state.ended && !state.love200Notified && prevLove < MAX_LOVE_GAUGE && state.love >= MAX_LOVE_GAUGE) {
+        state.love200Notified = true;
+        if (state.isBruised) {
+          saySeq([
+            { expr: "soodana", text: "……っ、200……ですか。" },
+            { expr: "gusun", text: "あの時のアザ、まだうずくけど……\\n……なんで、こんなに嬉しいんだろう。" }
+          ]);
+        } else {
+          saySeq([
+            { expr: "kira", text: "えっ……200！？" },
+            { expr: "uresi", text: "もう、ごまかせないですね。\\n……ずっと、ここにいてほしいです。" }
+          ]);
+        }
+      }
+
       saveData();
       updateHud();
       if (state.step >= MAX_STEPS && !state.ended) finishGame();
@@ -1734,6 +1772,7 @@
       if (state.endingReached) {
         state.day = 1;
         state.love = 0;
+        state.love200Notified = false;
         state.isBruised = false;
         state.heardTopics.clear();
         state.orangeNotified = false;
@@ -1768,6 +1807,19 @@
       }
     }
 
+    function getLoveEndLine(saveNote) {
+      if (state.isBruised) {
+        return {
+          expr: "gusun",
+          text: `【ラブラブエンド（傷跡の残る夜）】\\n……正直、あのときはすごく怖かったです。\\nでも、それでもまた来てくれたから……ボク、嫌いになれませんでした。${saveNote}`
+        };
+      }
+      return {
+        expr: "uresi",
+        text: `【ラブラブエンド】\\n3日間、毎日来てくれて本当にありがとうございました。\\n……もう常連さんどころか、特別な人ですね。明日からも、ずっとここで待ってます。${saveNote}`
+      };
+    }
+
     function finishGame() {
       state.ended = true;
       state.reopenReady = false;
@@ -1782,8 +1834,9 @@
 
       if (state.day >= MAX_DAYS) {
         state.endingReached = true;
-        if (state.love >= 120) {
-          say("uresi", `【ラブラブエンド】\n3日間、毎日来てくれて本当にありがとうございました。\n……もう常連さんどころか、特別な人ですね。明日からも、ずっとここで待ってます。${saveNote}`);
+        if (state.love >= MAX_LOVE_GAUGE) {
+          const endLine = getLoveEndLine(saveNote);
+          say(endLine.expr, endLine.text);
         } else if (state.love <= -30) {
           say("dislike", `【好感度DOWNエンド】\n……3日間、お疲れさまでした。\nすみません、ボクとは少し合わないみたいですね。もう棚も閉めておきます。${saveNote}`);
         } else {
@@ -1978,9 +2031,37 @@
     setInterval(() => {
       if (document.hidden || state.ended) return;
       state.idleSec += 1;
-      if (state.idleSec === 60 && !state.idleFired.s60) { state.idleFired.s60 = true; say("soodana", "……あれ？ 固まってますか？ CD、迷ってるなら相談乗りますよ。"); }
-      else if (state.idleSec === 180 && !state.idleFired.s180) { state.idleFired.s180 = true; say("muu", "……ずっとこっち見てますね。時計の音しか聞こえないの、ちょっと落ち着かないです。", "店主", false); }
-      else if (state.idleSec >= 600 && !state.idleFired.s600) { state.idleFired.s600 = true; say("gusun", "な…なんで何もしないんですか……ボクのこと、見えてます……？", "店主", true); }
+
+      const isHighLove = state.love >= getHighLoveThreshold();
+
+      if (state.idleSec === 60 && !state.idleFired.s60) {
+        state.idleFired.s60 = true;
+        if (state.isBruised) {
+          say("scared_gu", "……じっと見てると、また殴られる気がして……。", "店主", true);
+        } else if (isHighLove) {
+          say("ehehe", "……ふふ、考え事ですか？ 隣にいるだけで、ちょっと落ち着きます。", "店主", true);
+        } else {
+          say("soodana", "……あれ？ 固まってますか？ CD、迷ってるなら相談乗りますよ。", "店主", true);
+        }
+      } else if (state.idleSec === 180 && !state.idleFired.s180) {
+        state.idleFired.s180 = true;
+        if (state.isBruised) {
+          say("scared_cry", "……怒ってるんですか？ もう、謝った方がいいですか……？", "店主", false);
+        } else if (isHighLove) {
+          say("uresi", "……ずっとこっち見てますね。嫌じゃない……むしろ、ちょっと嬉しいです。", "店主", false);
+        } else {
+          say("muu", "……ずっとこっち見てますね。時計の音しか聞こえないの、ちょっと落ち着かないです。", "店主", false);
+        }
+      } else if (state.idleSec >= 600 && !state.idleFired.s600) {
+        state.idleFired.s600 = true;
+        if (state.isBruised) {
+          say("scared_cry", "……っ、帰らないでくださいね……怖いけど、ひとりになるのも嫌です。", "店主", true);
+        } else if (isHighLove) {
+          say("gusun", "……ねえ、寝ちゃいました？ 閉店まで、このままでもいいかな……。", "店主", true);
+        } else {
+          say("gusun", "な…なんで何もしないんですか……ボクのこと、見えてます……？", "店主", true);
+        }
+      }
     }, 1000);
 
     const openSecret = () => { el.secretInput.value = ""; document.getElementById("secretModal").classList.add("open"); };
