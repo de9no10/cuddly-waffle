@@ -36,19 +36,17 @@
       gap: 10px;
     }
 
-    /* 殴った時の黒フェードアウト */
-    .hit-fade {
-      position: fixed;
-      inset: 0;
-      background: #07050a;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 80;
-      transition: opacity 0.14s ease-out;
+    .hit-shake {
+      animation: hitShakeAnim 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
-    .hit-fade.active {
-      opacity: 0.92;
-      transition: opacity 0.05s ease-in;
+    @keyframes hitShakeAnim {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-10px, 5px); }
+      30% { transform: translate(9px, -6px); }
+      45% { transform: translate(-8px, -3px); }
+      60% { transform: translate(7px, 4px); }
+      75% { transform: translate(-4px, 2px); }
+      90% { transform: translate(3px, -1px); }
     }
 
     /* 上部ステータスバー */
@@ -541,7 +539,6 @@
   </style>
 </head>
 <body>
-  <div class="hit-fade" id="hitFade"></div>
   <div class="unlock-toast" id="unlockToast"></div>
 
   <div class="app">
@@ -855,7 +852,7 @@
                 state.isBruised = true;
                 syncBruiseLayer();
                 saveData();
-                triggerHitBlackout();
+                triggerHitShake();
                 saySeq([
                   { expr: "scared_hiee", text: "ひぃっ……！！" },
                   { expr: "scared_cry", text: "……っ、痛い……！\nなんで、そんなことするんですか……。" }
@@ -1402,18 +1399,17 @@
       noise.start(now);
     }
 
-    function triggerHitBlackout() {
-      initAudio(); playHitSound();
-      const fade = document.getElementById("hitFade");
+    function triggerHitShake() {
+      initAudio();
+      playHitSound();
       const grid = document.querySelector(".main-grid");
-      if (!fade) return;
-      fade.classList.add("active");
-      if (grid) {
-        grid.style.transform = "translate(-6px, 4px)";
-        setTimeout(() => { grid.style.transform = "translate(5px, -3px)"; }, 45);
-        setTimeout(() => { grid.style.transform = ""; }, 100);
-      }
-      setTimeout(() => fade.classList.remove("active"), 360);
+      if (!grid) return;
+      grid.classList.remove("hit-shake");
+      void grid.offsetWidth;
+      grid.classList.add("hit-shake");
+      setTimeout(() => {
+        grid.classList.remove("hit-shake");
+      }, 340);
     }
 
     document.addEventListener("pointerdown", initAudio, { once: true });
