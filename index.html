@@ -490,6 +490,7 @@
         <span class="pill" id="lovePill">好感度: 0</span>
         <span class="pill" id="moneyPill">所持金: ¥10,000</span>
         <span class="pill" id="savePill">貯金: ¥0</span>
+        <button class="secret-dot" id="muteBtn" title="音ON/OFF">🔊</button>
         <button class="secret-dot" id="secretBtn">？</button>
       </div>
     </header>
@@ -729,6 +730,12 @@
       }
     ];
 
+    function getHighLoveThreshold(day = state.day) {
+      if (day >= 3) return 150;
+      if (day === 2) return 100;
+      return 50;
+    }
+
     /* からかいの選択肢（2段階選択対応） */
     const TEASE_TOPICS = [
       {
@@ -752,6 +759,49 @@
             love: 5,
             expr: "uresi",
             text: "えっ。ほんとですか？\nボク自分の字好きです。"
+          }
+        ]
+      },
+      {
+        id: "poke",
+        label: "ちょっかいを出す",
+        choices: [
+          {
+            label: "殴るフリをする",
+            run: () => {
+              const hit = Math.random() < 0.2;
+              if (hit) {
+                state.isBruised = true;
+                syncBruiseLayer();
+                saveData();
+                saySeq([
+                  { expr: "scared_hiee", text: "ひぃっ……！！" },
+                  { expr: "scared_cry", text: "……っ、痛い……！\nなんで、そんなことするんですか……。" }
+                ]);
+                advanceTime(-15);
+              } else {
+                saySeq([
+                  { expr: "scared_hiee", text: "ひぃっ！！" },
+                  { expr: "scared_gu", text: "……も、もう……\n心臓止まるかと思いましたよ……！" }
+                ]);
+                advanceTime(-3);
+              }
+            }
+          },
+          {
+            label: "頭を撫でる",
+            run: () => {
+              if (state.love >= getHighLoveThreshold()) {
+                say("ehehe", "……っ、急に撫でないでくださいよ。\n……ちょっと嬉しいですけど。");
+                advanceTime(6);
+              } else if (state.love <= -20) {
+                say("dislike", "……っ、触らないでください！");
+                advanceTime(-9);
+              } else {
+                say("uhok", "えっ……な、なんですか急に……\n髪、ぐしゃぐしゃになりますって。");
+                advanceTime(1);
+              }
+            }
           }
         ]
       }
@@ -959,12 +1009,6 @@
       ]
     ];
 
-    function getHighLoveThreshold(day = state.day) {
-      if (day >= 3) return 150;
-      if (day === 2) return 100;
-      return 50;
-    }
-
     const TALK_TOPICS = [
       {
         id: "town",
@@ -1144,7 +1188,8 @@
       typingTimer: null, isTyping: false, fullText: "", queue: [], speaker: "店主",
       isAfterTalkDot: false, allowAfterDot: true,
       tapCount: 0, activeImgKey: "A", heardTopics: new Set(),
-      orangeNotified: false, homecomingNotified: false
+      orangeNotified: false, homecomingNotified: false,
+      audioCtx: null, soundEnabled: true, soundTick: 0
     };
 
     const el = {
@@ -1162,6 +1207,7 @@
       lovePill: document.getElementById("lovePill"),
       moneyPill: document.getElementById("moneyPill"),
       savePill: document.getElementById("savePill"),
+      muteBtn: document.getElementById("muteBtn"),
       unlockToast: document.getElementById("unlockToast"),
       homeCards: document.getElementById("homeCards"),
       talkPanel: document.getElementById("talkPanel"),
@@ -1181,6 +1227,83 @@
       secretInput: document.getElementById("secretInput")
     };
 
+    /* Web Audio API：ラルセイ風ボイス＆クリック音 */
+    function initAudio() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") {
+        state.audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function syncMuteBtn() {
+      el.muteBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
+    }
+
+    function playVoiceBlip() {
+      if (!state.soundEnabled || !state.audioCtx || state.audioCtx.state !== "running") return;
+      const now = state.audioCtx.currentTime;
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = "triangle";
+      const baseFreq = 580;
+      const jitter = (Math.random() - 0.5) * 90;
+      osc.frequency.setValueAtTime(baseFreq + jitter, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(180, baseFreq + jitter - 40), now + 0.045);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(state.audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    }
+
+    function playClickSound(kind = "tap") {
+      if (!state.soundEnabled || !state.audioCtx || state.audioCtx.state !== "running") return;
+      const now = state.audioCtx.currentTime;
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      if (kind === "ok") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(700, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.06);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+        return;
+      }
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(250, now + 0.032);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+      osc.connect(gain);
+      gain.connect(state.audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    }
+
+    document.addEventListener("pointerdown", initAudio, { once: true });
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.disabled) return;
+      initAudio();
+      const isOk = btn.id === "quizSubmit" || btn.classList.contains("cd-choice");
+      playClickSound(isOk ? "ok" : "tap");
+    });
+
+    el.muteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.soundEnabled = !state.soundEnabled;
+      syncMuteBtn();
+      saveData();
+    });
+
     function syncBruiseLayer() {
       el.bruiseLayer.classList.toggle("show", state.isBruised);
     }
@@ -1192,6 +1315,7 @@
           love: state.love,
           savings: state.savings,
           isBruised: state.isBruised,
+          soundEnabled: state.soundEnabled,
           heardTopics: Array.from(state.heardTopics),
           orangeNotified: state.orangeNotified,
           homecomingNotified: state.homecomingNotified,
@@ -1209,6 +1333,7 @@
         if (typeof d.love === "number") state.love = d.love;
         if (typeof d.savings === "number") state.savings = d.savings;
         if (typeof d.isBruised === "boolean") state.isBruised = d.isBruised;
+        if (typeof d.soundEnabled === "boolean") state.soundEnabled = d.soundEnabled;
         if (Array.isArray(d.heardTopics)) state.heardTopics = new Set(d.heardTopics);
         if (typeof d.orangeNotified === "boolean") state.orangeNotified = d.orangeNotified;
         if (typeof d.homecomingNotified === "boolean") state.homecomingNotified = d.homecomingNotified;
@@ -1341,6 +1466,7 @@
       el.speaker.textContent = speaker;
       setSprite(expr, hop);
       el.dialogueSpan.textContent = "";
+      state.soundTick = 0;
       let i = 0;
       const tick = () => {
         if (i >= text.length) {
@@ -1350,6 +1476,10 @@
         }
         const ch = text[i++];
         el.dialogueSpan.textContent += ch;
+        if (!/[\s、。…！？「」『』]/.test(ch)) {
+          if (state.soundTick % 2 === 0) playVoiceBlip();
+          state.soundTick += 1;
+        }
         state.typingTimer = setTimeout(tick, /[。、…！？]/.test(ch) ? 140 : 34);
       };
       tick();
@@ -1386,9 +1516,10 @@
       return false;
     }
 
-    el.dialogue.addEventListener("click", () => { advanceDialogue(); });
+    el.dialogue.addEventListener("click", () => { initAudio(); advanceDialogue(); });
     el.spriteWrap.addEventListener("click", () => {
       if (state.ended) return;
+      initAudio();
       state.idleSec = 0;
       if (advanceDialogue()) return;
       say("umm", "……ん？ どうかしましたか。");
@@ -1485,12 +1616,16 @@
       TALK_TOPICS.forEach(topic => {
         if (topic.unlockBy && !state.heardTopics.has(topic.unlockBy)) return;
         if (topic.unlockDay && state.day < topic.unlockDay) return;
+        const alreadyHeard = state.heardTopics.has(topic.id);
         const btn = document.createElement("button");
         btn.className = "talk-choice";
-        const newBadge = (topic.unlockBy || topic.unlockDay) ? '<span class="topic-new-tag">解放</span>' : "";
-        btn.innerHTML = `${topic.label}${newBadge}`;
+        btn.disabled = alreadyHeard;
+        const badge = alreadyHeard
+          ? '<span class="sold-tag" style="margin-left:6px;margin-top:0;">済</span>'
+          : (topic.unlockBy || topic.unlockDay ? '<span class="topic-new-tag">解放</span>' : "");
+        btn.innerHTML = `${topic.label}${badge}`;
         btn.addEventListener("click", () => {
-          if (state.ended) return;
+          if (state.ended || alreadyHeard) return;
           const justUnlockedOrange = topic.id === "recent" && !state.orangeNotified;
           state.heardTopics.add(topic.id);
           renderTalkGrid();
@@ -1528,8 +1663,12 @@
           btn.addEventListener("click", () => {
             if (state.ended) return;
             showPanel(null);
-            say(c.expr, c.text);
-            advanceTime(c.love);
+            if (c.run) {
+              c.run();
+            } else {
+              say(c.expr, c.text);
+              advanceTime(c.love);
+            }
           });
           el.teaseGrid.appendChild(btn);
         });
@@ -1670,6 +1809,7 @@
 
     // 起動処理
     loadData();
+    syncMuteBtn();
     syncBruiseLayer();
     pickTodayQuizSet();
     renderTalkGrid();
